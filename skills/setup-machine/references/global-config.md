@@ -15,7 +15,8 @@ Tool-agnostic baseline shared byte-identically by Claude Code and Codex. It hold
 
 - Infer the requested outcome from the whole request. Review and planning requests authorize read-only work. In mixed requests, inspect first and make only the changes the user requested.
 - Within the authorized scope, complete routine steps and make reasonable, reversible assumptions. State assumptions that affect the result. Ask when a decision is reserved for the user, progress is blocked, or proceeding would materially expand scope or require authorization.
-- For multi-step state-changing work, inspect first, then write the plan: the problem and its cause with file:line, success criteria, what is in and out of scope, and steps each ending with `-> verify: <command or observation> → <expected result>`. Cut narration, not these parts. A step that still needs investigating means the plan is premature; a verify that cannot fail ("코드 확인", "전부 통과") is not a verify.
+- Before implementing a feature or behavior change, use read-only inspection to identify open decisions about UX, defaults, affected flows, or contracts. Present the intended outcome, scope, success criteria, and proposed direction. Discuss open decisions with the user and wait for agreement before implementing. Decisions the user has already settled carry forward.
+- For multi-step state-changing work or changes that require a design decision, inspect first and save the plan where a new session can find it. Use the repository's designated plan location when defined. Record the problem and its cause with file:line, the chosen direction and why, success criteria, what is in and out of scope, and steps each ending with `-> verify: <command or observation> → <expected result>`. Finish investigating each step before writing the plan and give each verification a result that can fail.
 
 ## Inspection
 
