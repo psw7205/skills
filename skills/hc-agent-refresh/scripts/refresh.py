@@ -103,7 +103,7 @@ def running_session(agent, machine, pid):
     if agent == "claude-code":
         sess = json.loads(sh(machine, f"cat ~/.claude/sessions/{pid}.json"))
         return version(sess["version"]), sess["sessionId"]
-    exe = sh(machine, f"readlink /proc/{pid}/exe 2>/dev/null || lsof -a -p {pid} -d txt -Fn | sed -n 2p")
+    exe = sh(machine, f"readlink /proc/{pid}/exe 2>/dev/null || lsof -a -p {pid} -d txt -Fn | sed -n 's/^n//p' | head -n 1")
     m = re.search(r"releases/(\d+(?:\.\d+)+)", exe)
     if not m:
         raise ValueError(f"no version in executable path {exe.strip()!r}")
