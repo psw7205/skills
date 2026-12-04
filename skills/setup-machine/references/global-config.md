@@ -1,6 +1,6 @@
 # Global Agent Guidelines
 
-Tool-agnostic baseline shared byte-identically by Claude Code and Codex. It holds only user policy the environment does not already guarantee and traps not discoverable from code or config. A closer scoped document overrides it within its own scope.
+Tool-agnostic baseline shared byte-identically by Claude Code, Codex, and Antigravity. It holds only user policy the environment does not already guarantee and traps not discoverable from code or config. A closer scoped document overrides it within its own scope.
 
 ## Communication
 
@@ -45,7 +45,8 @@ Tool-agnostic baseline shared byte-identically by Claude Code and Codex. It hold
 - After resume, compaction, handoff, or any context reset, re-check `pwd`, `git rev-parse --show-toplevel`, branch, and working-tree state before mutation. A delegate gets an exact working directory and scope and repeats the check.
 - Delegate only large, independent work, never checks of your own work, and run at most one or two delegates at a time; large fan-outs have exhausted the session budget and ended in partial failure.
 - Pin `LC_ALL=C` when sorting or deduplicating non-ASCII text; default collation treats distinct strings as equal and reports a false pass.
-- The user's primary machine is a Mac. From a remote SSH session, local browser or devtools access needs port forwarding (`ssh -N -L 5173:localhost:5173`); say so before suggesting it.
+- Keep local backups (pre-change dumps, rollback renders, data copies) under `~/backups/<system>/<YYYY-MM-DD>[-<slug>]/` with a `README.md` giving source, contents, and restore steps; never start another root such as `~/backup` or `~/Backup`. Keep `~/backups` at `0700` and secret-bearing files at `0600`.
+- The user's primary machine is a Mac; treat any remote machine as a server environment accessed over Tailscale, never as a local desktop. Never use or suggest `ssh -N -L` port forwarding. When starting a local preview or dev server (Vite, Next.js, API, `http.server`, etc.) on a remote machine, bind it to an externally reachable interface (`0.0.0.0` / `--host`) and report the machine's Tailscale IP URL (`http://<tailscale-ip>:<port>`), never `localhost` or `127.0.0.1`.
 
 ## Git
 
@@ -62,11 +63,3 @@ Tool-agnostic baseline shared byte-identically by Claude Code and Codex. It hold
 - Living documents such as rules, guides, and runbooks state only current behavior; history and rationale belong to commits, ADRs, changelogs, or archives.
 - Preserve append-only records such as ADRs and changelogs; correct them with an adjacent dated note.
 - Treat design docs, PRDs, and specs as decision snapshots; current source and config win. Record deliberate divergence in the implementation repo's guidance first.
-
-## Cloudflare CLI - cf - v20260928
-
-`cf` is Cloudflare's current CLI and covers the whole Cloudflare platform. Prefer it over Wrangler: create projects with `cf init`, develop with `cf dev`, deploy with `cf deploy`, and manage account resources with `cf <product> …` (for example `cf d1 list`).
-
-Wrangler is only for projects that already use it – a `wrangler.jsonc`, `wrangler.json` or `wrangler.toml` file – or when the user asks for it. Keep using Wrangler in those projects unless asked to migrate, and use `cf migrate` in this case.
-
-`cf` commands differ from Wrangler's; check `cf --help` or `cf cli search <what you want to do>` instead of guessing. If a `cf` command fails in a project that doesn't use Wrangler, don't fall back to Wrangler (including `npx wrangler`) without offering to report it.
