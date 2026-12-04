@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converge Claude Code and Codex agent config to this skill's canonical state.
+"""Converge Claude Code, Codex, and Antigravity agent config to this skill's canonical state.
 
 check  shows drift, apply converges, remove takes components out and remembers that.
 Python 3.9 compatible on purpose: macOS ships /usr/bin/python3 3.9.
@@ -19,8 +19,14 @@ import time
 SCRIPTS = os.path.dirname(os.path.realpath(__file__))
 SKILL = os.path.dirname(SCRIPTS)
 REFS = os.path.join(SKILL, "references")
+TOOLS_DIR = os.path.join(REFS, "tools")
 
-AGENTS = ("claude", "codex")
+TOOL_FRAGMENTS = (
+    ("hc", "hc", os.path.join(TOOLS_DIR, "hc.md")),
+    ("cf", "cf", os.path.join(TOOLS_DIR, "cf.md")),
+)
+
+AGENTS = ("claude", "codex", "agy")
 SETTLED = ("ok", "disabled", "n/a")
 SEVERITY = ["ok", "outdated", "missing", "stale", "needs-review", "user-modified", "blocked"]
 
@@ -36,6 +42,8 @@ def home():
 def agent_dir(agent):
     if agent == "claude":
         return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(home(), ".claude")
+    if agent == "agy":
+        return os.environ.get("ANTIGRAVITY_CONFIG_DIR") or os.path.join(home(), ".gemini", "config")
     return os.environ.get("CODEX_HOME") or os.path.join(home(), ".codex")
 
 
@@ -72,14 +80,29 @@ VERIFY_FIELDS = {"timeout": 5, "statusMessage": "Checking for unverified claims.
 GUARD_MESSAGE = "Guarding risky shell commands..."
 
 
+def render_global_config():
+    parts = [read_bytes(os.path.join(REFS, "global-config.md")).rstrip(b"\n")]
+    active = []
+    for fid, binary, path in TOOL_FRAGMENTS:
+        if shutil.which(binary) is not None:
+            chunk = read_bytes(path).strip(b"\n")
+            if chunk:
+                parts.append(chunk)
+                active.append(fid)
+    return b"\n\n".join(parts) + b"\n", active
+
+
 def component_specs():
-    """Ordered registry. files: (source, path relative to agent dir, mode). keys: (name, value, owned)."""
+    """Ordered registry. files: (source path or bytes, path relative to agent dir, mode). keys: (name, value, owned)."""
+    global_bytes, active_tools = render_global_config()
     return [
         {
             "id": "global-config",
             "requires": [],
-            "claude": {"files": [(os.path.join(REFS, "global-config.md"), "CLAUDE.md", None)]},
-            "codex": {"files": [(os.path.join(REFS, "global-config.md"), "AGENTS.md", None)]},
+            "note": ("tools: %s" % ", ".join(active_tools)) if active_tools else "",
+            "claude": {"files": [(global_bytes, "CLAUDE.md", None)]},
+            "codex": {"files": [(global_bytes, "AGENTS.md", None)]},
+            "agy": {"files": [(global_bytes, "AGENTS.md", None)]},
         },
         {
             "id": "output-style",
@@ -203,7 +226,7 @@ class Writer:
 # ---------- item reconcilers ----------
 
 def file_item(mode, source, target, perm, state, writer, overwrite):
-    canonical = read_bytes(source)
+    canonical = source if isinstance(source, bytes) else read_bytes(source)
     files = state.setdefault("files", {})
     if not os.path.exists(target):
         if mode == "apply":
@@ -486,8 +509,13 @@ def run(argv):
                     codex_rows.append((row, part["handlers"]))
             if row["status"] == "user-modified" and not row["detail"]:
                 row["detail"] = "differs from canonical; rerun apply with --overwrite %s after review" % cid
+            note = spec.get("note")
+            if note and args.mode != "remove":
+                row["detail"] = ("%s (%s)" % (row["detail"], note)) if row["detail"] else note
 
     for agent in agents:
+        if agent not in cfg_for:
+            continue
         for note in sweep_empty(cfg_for[agent]):
             for r in results:
                 if r["agent"] == agent and r["changes"]:
@@ -528,7 +556,7 @@ def run(argv):
         for b in writer.backups:
             print("backup: " + b)
         if changed:
-            print("새 Claude Code·Codex 세션부터 적용된다.")
+            print("새 Claude Code·Codex·Antigravity 세션부터 적용된다.")
     return 0 if all(r["status"] in SETTLED for r in results) else 1
 
 

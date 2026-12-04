@@ -13,6 +13,8 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(SCRIPTS)
 SYNC = os.path.join(SCRIPTS, "sync.py")
 GLOBAL = os.path.join(SKILL, "references", "global-config.md")
+HC_FRAG = os.path.join(SKILL, "references", "tools", "hc.md")
+CF_FRAG = os.path.join(SKILL, "references", "tools", "cf.md")
 STYLE = os.path.join(SKILL, "references", "korean-concise.md")
 STATUSLINE = os.path.join(SCRIPTS, "statusline-command.sh")
 
@@ -32,21 +34,28 @@ def read(path):
 
 
 class Env:
-    def __init__(self, jq=True, codex_dir=True, codex_cmd=True, feature=True, enable_works=True):
+    def __init__(self, jq=True, codex_dir=True, codex_cmd=True, agy_dir=True, agy_cmd=True, feature=True, enable_works=True, extra_tools=()):
         self.root = tempfile.mkdtemp()
         self.home = os.path.join(self.root, "home")
         self.claude = os.path.join(self.home, ".claude")
         self.codex = os.path.join(self.home, ".codex")
+        self.agy = os.path.join(self.home, ".gemini", "config")
         self.bin = os.path.join(self.root, "bin")
         os.makedirs(self.claude)
         os.makedirs(self.bin)
         if codex_dir:
             os.makedirs(self.codex)
+        if agy_dir:
+            os.makedirs(self.agy)
         tools = ["python3", "sh", "bash"] + (["jq"] if jq else [])
         for tool in tools:
             found = shutil.which(tool)
             if found:
                 os.symlink(found, os.path.join(self.bin, tool))
+        if agy_cmd:
+            self.add_tool("agy")
+        for tool in extra_tools:
+            self.add_tool(tool)
         if codex_cmd:
             path = os.path.join(self.bin, "codex")
             with open(path, "w") as f:
@@ -55,6 +64,17 @@ class Env:
             self.set_feature(feature)
             if enable_works:
                 open(os.path.join(self.bin, "codex-enable-works"), "w").close()
+
+    def add_tool(self, name):
+        path = os.path.join(self.bin, name)
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(path, 0o755)
+
+    def remove_tool(self, name):
+        path = os.path.join(self.bin, name)
+        if os.path.exists(path):
+            os.remove(path)
 
     def set_feature(self, on):
         with open(os.path.join(self.bin, "codex-hooks-feature"), "w") as f:
@@ -88,11 +108,14 @@ class Env:
             out = json.loads(proc.stdout)
         return proc.returncode, out, proc
 
-    def status(self, out, component, agent="claude"):
+    def row(self, out, component, agent="claude"):
         for row in out["results"]:
             if row["component"] == component and row["agent"] == agent:
-                return row["status"]
+                return row
         raise AssertionError("no row %s/%s in %r" % (component, agent, out["results"]))
+
+    def status(self, out, component, agent="claude"):
+        return self.row(out, component, agent)["status"]
 
     def backups(self):
         found = []
@@ -120,6 +143,7 @@ class FileComponents(unittest.TestCase):
         self.assertEqual(code, 0, p.stdout + p.stderr)
         self.assertEqual(read(os.path.join(self.e.claude, "CLAUDE.md")), read(GLOBAL))
         self.assertEqual(read(os.path.join(self.e.codex, "AGENTS.md")), read(GLOBAL))
+        self.assertEqual(read(os.path.join(self.e.agy, "AGENTS.md")), read(GLOBAL))
         self.assertEqual(read(os.path.join(self.e.claude, "output-styles", "korean-concise.md")), read(STYLE))
         sl = os.path.join(self.e.claude, "statusline-command.sh")
         self.assertEqual(read(sl), read(STATUSLINE))
@@ -204,6 +228,23 @@ class FileComponents(unittest.TestCase):
         self.assertEqual(read(self.e.settings), "{")
         self.assertFalse(os.path.exists(os.path.join(self.e.claude, "CLAUDE.md")))
 
+    def test_agy_absent_is_na(self):
+        e = Env(agy_dir=False, agy_cmd=False)
+        try:
+            code, out, p = e.run("apply", "--only", "global-config")
+            self.assertEqual(e.status(out, "global-config", "agy"), "n/a")
+            self.assertEqual(e.status(out, "global-config", "claude"), "ok")
+            self.assertEqual(code, 0, p.stdout)
+            self.assertFalse(os.path.exists(e.agy))
+        finally:
+            e.cleanup()
+
+    def test_agy_only_apply(self):
+        code, out, p = self.e.run("apply", "--only", "global-config", "--agent", "agy")
+        self.assertEqual(code, 0, p.stdout + p.stderr)
+        self.assertEqual(read(os.path.join(self.e.agy, "AGENTS.md")), read(GLOBAL))
+        self.assertFalse(os.path.exists(os.path.join(self.e.claude, "CLAUDE.md")))
+
     def test_remove_records_disabled(self):
         self.e.run("apply", "--only", "output-style")
         style = os.path.join(self.e.claude, "output-styles", "korean-concise.md")
@@ -220,6 +261,87 @@ class FileComponents(unittest.TestCase):
         self.assertTrue(os.path.exists(style))
         profile = self.e.load(os.path.join(self.e.home, ".agents", "setup-machine", "profile.json"))
         self.assertNotIn("output-style:claude", profile["disabled"])
+
+
+class ToolFragments(unittest.TestCase):
+    def expected(self, *fragments):
+        parts = [read(GLOBAL).rstrip("\n")] + [read(p).strip("\n") for p in fragments]
+        return "\n\n".join(parts) + "\n"
+
+    def test_single_tool_fragment_appended_to_all_agents(self):
+        e = Env(extra_tools=("hc",))
+        try:
+            code, out, p = e.run("apply", "--only", "global-config")
+            self.assertEqual(code, 0, p.stdout + p.stderr)
+            want = self.expected(HC_FRAG)
+            for path in (
+                os.path.join(e.claude, "CLAUDE.md"),
+                os.path.join(e.codex, "AGENTS.md"),
+                os.path.join(e.agy, "AGENTS.md"),
+            ):
+                self.assertEqual(read(path), want)
+            self.assertNotIn("Cloudflare CLI", want)
+            self.assertEqual(e.row(out, "global-config", "claude")["detail"], "tools: hc")
+        finally:
+            e.cleanup()
+
+    def test_multiple_tool_fragments_keep_fixed_order(self):
+        e = Env(extra_tools=("cf", "hc"))
+        try:
+            code, out, p = e.run("apply", "--only", "global-config")
+            self.assertEqual(code, 0, p.stdout + p.stderr)
+            want = self.expected(HC_FRAG, CF_FRAG)
+            self.assertEqual(read(os.path.join(e.claude, "CLAUDE.md")), want)
+            self.assertEqual(e.row(out, "global-config", "claude")["detail"], "tools: hc, cf")
+        finally:
+            e.cleanup()
+
+    def test_tool_install_and_remove_mark_outdated_and_converge(self):
+        e = Env(extra_tools=("hc",))
+        try:
+            target = os.path.join(e.claude, "CLAUDE.md")
+            e.run("apply", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(read(target), self.expected(HC_FRAG))
+
+            e.add_tool("cf")
+            code, out, _ = e.run("check", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(code, 1)
+            self.assertEqual(e.status(out, "global-config"), "outdated")
+            self.assertEqual(e.row(out, "global-config")["detail"], "tools: hc, cf")
+
+            code, out, p = e.run("apply", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(code, 0, p.stdout)
+            self.assertEqual(read(target), self.expected(HC_FRAG, CF_FRAG))
+            self.assertEqual(len([b for b in e.backups() if "CLAUDE.md" in b]), 1)
+
+            e.remove_tool("cf")
+            code, out, _ = e.run("check", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(e.status(out, "global-config"), "outdated")
+            code, out, p = e.run("apply", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(code, 0, p.stdout)
+            self.assertEqual(read(target), self.expected(HC_FRAG))
+        finally:
+            e.cleanup()
+
+    def test_user_modified_preserved_with_active_tools_note(self):
+        e = Env(extra_tools=("hc",))
+        try:
+            target = os.path.join(e.claude, "CLAUDE.md")
+            with open(target, "w") as f:
+                f.write("my custom rules\n")
+            code, out, _ = e.run("apply", "--only", "global-config", "--agent", "claude")
+            self.assertEqual(code, 1)
+            row = e.row(out, "global-config")
+            self.assertEqual(row["status"], "user-modified")
+            self.assertIn("--overwrite global-config", row["detail"])
+            self.assertIn("(tools: hc)", row["detail"])
+            self.assertEqual(read(target), "my custom rules\n")
+
+            code, out, _ = e.run("apply", "--only", "global-config", "--agent", "claude", "--overwrite", "global-config")
+            self.assertEqual(code, 0)
+            self.assertEqual(read(target), self.expected(HC_FRAG))
+        finally:
+            e.cleanup()
 
 
 class Requirements(unittest.TestCase):
