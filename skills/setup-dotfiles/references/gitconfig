@@ -1,0 +1,50 @@
+# git 공통 기준선. 머신·개인 고유 값(user, credential, includeIf, pull 전략 등)은
+# ~/.gitconfig에 두고, 이 파일은 ~/.config/git/common.gitconfig 로 배치한 뒤
+# ~/.gitconfig 상단에서 include 한다:
+#   [include]
+#   	path = ~/.config/git/common.gitconfig
+# 전제: Brewfile의 git-delta 설치.
+
+[core]
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	dark = true
+	navigate = true
+	line-numbers = true
+	file-style = bold yellow
+	file-decoration-style = yellow ul
+	# 추가 줄은 syntax highlighting을 유지하면서 변경 구간만 배경색으로 강조
+	minus-emph-style = normal "#7a2323"
+	plus-emph-style = syntax "#2b5b2b"
+	# 한글은 음절, 영문·식별자는 단어 단위로 토큰을 나눈다
+	word-diff-regex = "[가-힣]|[A-Za-z0-9_]+|[^ \\t]"
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+
+[merge]
+	conflictStyle = zdiff3
+
+[fetch]
+	prune = true
+
+[push]
+	autoSetupRemote = true
+
+[branch]
+	sort = -committerdate
+
+[commit]
+	verbose = true
+
+[rerere]
+	enabled = true
+
+[init]
+	defaultBranch = main

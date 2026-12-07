@@ -1,14 +1,15 @@
 ---
 name: setup-dotfiles
 description: >
-  셸 설정, Homebrew 패키지, mise 툴체인의 기준선을 새 머신에 설치하거나 현재 머신과 대조하는 스킬.
-  번들된 zshenv·zprofile·zshrc·Brewfile·mise 설정을 기존 파일과 병합하고, 머신 고유 값은 로컬 파일로 분리한다.
+  셸 설정, git/delta 공통 설정, Homebrew 패키지, mise 툴체인의 기준선을 새 머신에 설치하거나 현재 머신과 대조하는 스킬.
+  번들된 zshenv·zprofile·zshrc·gitconfig·Brewfile·mise 설정을 기존 파일과 병합하고, 머신 고유 값은 로컬 파일로 분리한다.
   `claude --resume`·`codex resume` Tab에서 세션을 고르는 resume-completion zsh 플러그인도 설치·갱신한다.
   "dotfiles 설치", "zshrc 셋업", "셸 설정 이식", "셸 설정 정리", "zshenv zprofile zshrc 역할 점검",
   "non-interactive 셸에서 PATH 안 잡혀", "brew 패키지 설치", "Brewfile 적용",
+  "gitconfig 설정", "delta 설정", "git diff 설정",
   "mise 툴체인 설정", "dotfiles 대조", "brew 목록 갱신해줘",
   "resume 자동완성", "claude resume tab", "codex resume tab", "세션 picker 설치", "세션 자동완성 안 떠",
-  "install dotfiles", "setup shell config", "apply Brewfile", "zsh startup files",
+  "install dotfiles", "setup shell config", "setup gitconfig", "setup delta", "apply Brewfile", "zsh startup files",
   "install resume completion" 등에서 트리거.
 disable-model-invocation: true
 ---
@@ -26,17 +27,19 @@ disable-model-invocation: true
 | `references/zshenv` | `~/.zshenv` |
 | `references/zprofile` | `~/.zprofile` |
 | `references/zshrc` | `~/.zshrc` |
+| `references/gitconfig` | `~/.config/git/common.gitconfig` (`~/.gitconfig` 상단에서 `[include]`) |
 | `scripts/resume-completion/` | `${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion/` (복사) |
 
 이 `SKILL.md` 기준 상대 경로로 resolve한다(전역 설치 시 `~/.agents/skills/setup-dotfiles/`).
 
 ## 설치 순서
 
-1. **Brewfile** — 셸 설정이 `zoxide`, `fzf`, `fd`, `fx`, `bat`를 전제하므로 패키지가 먼저다. 이 순서가 뒤집히면 새 셸이 매번 `command not found`를 낸다.
+1. **Brewfile** — 셸·git 설정이 `zoxide`, `fzf`, `fd`, `fx`, `bat`, `git-delta`를 전제하므로 패키지가 먼저다. 이 순서가 뒤집히면 새 셸이 매번 `command not found`를 내거나 `git diff`가 실패한다.
 2. **mise 설정** — 언어 런타임. Brewfile은 `mise` 자체만 깔고 런타임은 mise가 관리한다.
 3. **zshenv → zprofile → zshrc** — 모든 셸 공통값, 로그인 셸의 PATH와 shellenv, 대화형 설정 순서다. 무엇을 어디에 두는지는 아래 "파일 역할"이 정한다.
-4. **oh-my-zsh 커스텀 플러그인** — `fzf-tab`, `zsh-autosuggestions`, `fast-syntax-highlighting`은 oh-my-zsh 번들이 아니다. `$ZSH_CUSTOM/plugins/`에 각각 clone해야 하고, 없으면 셸 시작 시 경고가 난다.
-5. **resume-completion** — 번들 zshrc의 `plugins=`에 이미 들어 있으므로 빠지면 셸 시작 시 경고가 난다. 아래 절차로 설치한다.
+4. **git 공통 설정** — `command -v delta`를 먼저 확인한 뒤 `references/gitconfig`를 `~/.config/git/common.gitconfig`로 배치하고, `~/.gitconfig` 상단에 `[include]` (`path = ~/.config/git/common.gitconfig`)를 병합한다. 상단에 둬야 `~/.gitconfig`의 머신·개인 설정(`user`, `credential`, `includeIf`, `pull` 전략 등)이 기준선을 덮어쓸 수 있다.
+5. **oh-my-zsh 커스텀 플러그인** — `fzf-tab`, `zsh-autosuggestions`, `fast-syntax-highlighting`은 oh-my-zsh 번들이 아니다. `$ZSH_CUSTOM/plugins/`에 각각 clone해야 하고, 없으면 셸 시작 시 경고가 난다.
+6. **resume-completion** — 번들 zshrc의 `plugins=`에 이미 들어 있으므로 빠지면 셸 시작 시 경고가 난다. 아래 절차로 설치한다.
 
 ## resume-completion
 
@@ -90,7 +93,7 @@ macOS에서 Terminal, IDE의 셸 환경 해석, Claude Code의 셸 스냅샷은 
 
 ## 대조 모드
 
-"dotfiles 대조", "뭐가 다른지 봐줘" 류 요청에서는 아무것도 쓰지 않는다. 다섯 대상의 diff, Brewfile 양방향 차집합, 설치된 resume-completion 플러그인 복사본과 번들의 `diff -r`만 보고한다.
+"dotfiles 대조", "뭐가 다른지 봐줘" 류 요청에서는 아무것도 쓰지 않는다. 여섯 대상(`zshenv`·`zprofile`·`zshrc`·`mise-config.toml`·`common.gitconfig` diff + `~/.gitconfig`의 `[include]` 여부), Brewfile 양방향 차집합, 설치된 resume-completion 플러그인 복사본과 번들의 `diff -r`만 보고한다.
 
 세 셸 파일의 역할 분담이 지켜지는지는 diff가 아니라 실행으로 판정한다. `env -i HOME=$HOME /bin/zsh -lc 'command -v psql'`처럼 clean 환경의 login 셸에서 도구가 잡히는지, `zsh -lic 'print -l $path' | sort | uniq -d`가 비어 있는지 본다. 대화형 셸에서 잘 되는 설정이 이 검사에서 깨지면 PATH가 zshrc에 있다는 뜻이다.
 
@@ -110,4 +113,5 @@ macOS에서 Terminal, IDE의 셸 환경 해석, Claude Code의 셸 스냅샷은 
 - Colima는 `/var/run/docker.sock`을 만들지 않는다. socket은 `~/.colima/<profile>/docker.sock`이고 docker CLI는 context로 찾는다. 고정 경로를 요구하는 도구(Testcontainers 등)는 전역 symlink 대신 도구별 설정으로 맞춘다 — Docker Desktop 잔여 LaunchDaemon이 있으면 그 symlink를 부팅마다 dangling으로 되살린다.
 - Colima 컨테이너의 published 포트는 49152 미만으로 잡는다. macOS ephemeral 범위(49152–65535) 포트는 커널이 아웃바운드 source port로 잠깐 점유하는 순간 Lima의 host→VM SSH forward가 깨진다. `docker ps`는 정상인데 호스트에서 LISTEN이 없고 curl이 HTTP 000이면 `~/.colima/_lima/<profile>/ha.stderr.log`의 `failed to set up forwarding`을 본다.
 - Homebrew `rsync`는 기준선에 넣지 않는다. linked 상태면 PATH에서 시스템 openrsync를 가려 Xcode Organizer의 Distribute가 IPA 복사 단계에서 실패한다. 3.x가 필요하면 설치 후 `brew unlink rsync`로 두고 절대경로로 부른다 — 사용처는 `repo-mirror`.
+- `delta`가 없는 머신에 `common.gitconfig`를 include하면 `core.pager = delta` 때문에 `git diff`·`git log`가 실패한다. Brewfile로 `git-delta`를 설치하지 않는 최소·원격 환경에서는 include를 생략한다.
 - WSL에서 ssh·herdr로 들어온 셸에는 Windows PATH가 붙지 않는다. sshd가 띄운 셸은 `wsl.exe`를 거치지 않아 interop PATH 추가를 받지 못하므로 `docker-credential-desktop.exe` 같은 Windows 쪽 도구가 필요한 경로는 `~/.zprofile.local`에 넣는다. 번들의 mise 활성화는 zsh 파일에만 있어 bash 스크립트는 `zsh -lc`나 shims 절대경로로 돌린다.
