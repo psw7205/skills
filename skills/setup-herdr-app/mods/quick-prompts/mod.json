@@ -1,1 +1,18 @@
-{ "place": "none" }
+{
+  "place": "none",
+  "title": "Quick Prompts",
+  "overlay": {
+    "kind": "popup",
+    "at": "top",
+    "offset": 40,
+    "width": 540
+  },
+  "palette": [
+    {
+      "title": "Quick Prompts",
+      "command": "mod.open",
+      "args": { "name": "quick-prompts" },
+      "words": "prompt macro send"
+    }
+  ]
+}
