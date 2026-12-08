@@ -97,7 +97,7 @@ Categories below are human-facing navigation metadata matching `.claude-plugin/m
 |------|-------------|------------------|
 | `prompt` | Diagnoses, refines, or generates prompts across `SKILL.md`, system prompts, and API prompts | `"refine prompt"`, `"polish prompt"`, `"프롬프트 다듬어줘"` |
 | `humanizer` | Detects AI-generated writing patterns and rewrites text into natural prose (with dedicated Korean translationese cleanup) | `"humanize this"`, `"remove AI writing"`, `"AI 티 제거"` |
-| `skill-guide` | Specification, directory structure, frontmatter, and workflow guide for creating or updating skills in this repository | `"create a new skill"`, `"스킬 만들어줘"`, `"SKILL.md 작성"` |
+| `skill-guide` | Specification, directory structure, frontmatter, and workflow guide for creating or updating skills in this repository; reports per-skill invocation counts from Claude Code transcripts | `"create a new skill"`, `"스킬 만들어줘"`, `"SKILL.md 작성"` |
 | `clean-memory` | Scans project memory for duplicates against global `CLAUDE.md` and promotes universal rules globally | `"clean memory"`, `"promote memory"`, `"메모리 정리해줘"` |
 
 ### Implementation Patterns

@@ -19,7 +19,7 @@ description: >
 - 경로: `skills/<kebab-case-name>/SKILL.md`
 - 기본은 shallow layout (SKILL.md 단독). 참조 문서가 필요하면 `references/` 추가.
 - 한국어 위주, 명령형 톤. 기존 스킬(trace-change-why, session-history)과 톤 일관성 유지.
-- README.md 스킬 테이블에 행 추가.
+- 새 스킬은 `README.md`·`README.ko.md` 스킬 테이블과 `.claude-plugin/marketplace.json`에 함께 등록.
 
 ## 어떤 스킬을 만들까
 
@@ -27,15 +27,15 @@ description: >
 
 | 유형 | 핵심 | 이 레포 예시 |
 |------|------|-------------|
-| **라이브러리/API 레퍼런스** | 내부 라이브러리, CLI, SDK의 엣지케이스와 footgun | — |
+| **라이브러리/API 레퍼런스** | 내부 라이브러리, CLI, SDK의 엣지케이스와 footgun | ncloud-docs, cmux-help |
 | **제품 검증** | 유저 플로우를 브라우저/CLI로 직접 구동하여 동작 확인 | — |
-| **데이터 수집/분석** | 데이터 소스 연결, 쿼리 패턴, 대시보드 매핑 | video-subtitle-dl |
-| **업무 자동화** | 반복 워크플로우를 하나의 커맨드로 | session-history, commit-msg |
-| **코드 스캐폴딩** | 프레임워크 보일러플레이트 + 프로젝트 설정 자동 생성 | — |
-| **코드 품질/리뷰** | 스타일 강제, 테스트 관행, 적대적 리뷰 | self-feedback-loop |
+| **데이터 수집/분석** | 데이터 소스 연결, 쿼리 패턴, 대시보드 매핑 | video-subtitle-dl, session-cost-audit |
+| **업무 자동화** | 반복 워크플로우를 하나의 커맨드로 | session-history, commit-msg, daily-work-report |
+| **코드 스캐폴딩** | 프레임워크 보일러플레이트 + 프로젝트 설정 자동 생성 | api-crud-pattern |
+| **코드 품질/리뷰** | 스타일 강제, 테스트 관행, 적대적 리뷰 | diff-review, self-feedback-loop, test-code-guide |
 | **CI/CD & 배포** | PR 모니터링, 빌드→테스트→배포 파이프라인 | — |
-| **런북** | 증상 → 진단 → 소견 다단계 분석 | trace-change-why |
-| **인프라 운영** | 프로세스 관리, 리소스 정리, 비용 조사 | tmux |
+| **런북** | 증상 → 진단 → 소견 다단계 분석 | trace-change-why, git-diagnosis, rn-cdp-bridge |
+| **인프라 운영** | 프로세스 관리, 리소스 정리, 비용 조사 | tmux, mac-disk-reclaim, tailnet-server-hardening |
 
 스킬 가치를 높이는 질문:
 - Claude가 이 작업을 **기본적으로 잘 못하는 부분**이 있는가? (있으면 스킬로 만들 가치가 높다)
@@ -44,7 +44,7 @@ description: >
 
 ## 생애주기 정하기
 
-전역 설치된 스킬의 description은 매 세션 스킬 목록에 실린다. 목록 예산(Claude Code 기준 컨텍스트의 약 1%)을 넘으면 description이 잘려 라우팅이 나빠지므로, 상주 비용을 낼 스킬만 상시로 둔다. 두 질문으로 정한다.
+전역 설치된 스킬의 description은 매 세션 스킬 목록에 실린다. 목록 예산(Claude Code 기준 컨텍스트의 약 1%)을 넘으면 적게 불린 스킬부터 description이 빠지고 이름만 남아, 모델이 요청 내용으로 그 스킬을 고를 수 없게 된다. 상주 비용을 낼 스킬만 상시로 둔다. 두 질문으로 정한다.
 
 1. 설치 뒤에도 설정·symlink·훅이 스킬 디렉토리를 참조하는가?
 2. 모델이 사용자 지시 없이 이 지식을 꺼내야 하는가? (증상으로 불리는 런북은 예)
@@ -57,6 +57,7 @@ description: >
 
 - 수동 스킬은 모델이 Skill 도구로 부를 수 없다. 다른 스킬이 위임할 때는 설치된 SKILL.md를 직접 읽게 쓴다.
 - 1회용 스킬은 `marketplace.json`에 남겨 `npx skills use psw7205/skills@<name>`로 실행할 수 있게 한다. `skills use`는 push된 버전을 읽고 로컬 경로 형식은 받지 않는다.
+- 단계는 실사용으로 다시 본다. `python3 -I "$SKILL_DIR/scripts/skill-usage.py" --skills-dir <레포>/skills`가 Claude Code transcript에서 스킬별 호출 수(모델 호출·사용자 `/` 호출)와 한 번도 안 불린 스킬을 낸다(`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리, 기본 기간은 최근 90일). 상시인데 모델 호출이 0이면 description을 고치거나 수동으로 내리고, 사용자 호출만 있으면 수동 후보다. Codex 등 다른 에이전트의 호출은 잡히지 않는다.
 
 ## 작성 체크리스트
 
@@ -68,7 +69,7 @@ name: kebab-case-name # 필수. 디렉토리명과 일치, 1-64자
 description: > # 필수. 1-1024자, < > 금지
   스킬이 하는 일 + 구체적 트리거 문구.
   사용자가 실제로 말할 법한 표현 포함.
-  "언더트리거" 방지를 위해 약간 pushy하게.
+  450자 이내, 트리거 문구는 의도별 대표 6개 안팎.
 ---
 ```
 
@@ -77,7 +78,10 @@ description: > # 필수. 1-1024자, < > 금지
 - description은 에이전트가 스킬 활성화를 결정하는 **유일한 기준**
 - 스킬 기능 + 트리거 컨텍스트 모두 포함
 - 추상적 설명("PDF 도구") 대신 구체적 행동("PDF 읽기, 병합, OCR…")
-- **한국어 + 영어 트리거 문구 병기** — 이 레포 스킬은 전부 이중 언어 트리거를 사용. 사용자가 어느 언어로 말해도 활성화되도록.
+- **한국어 + 영어 트리거 문구 병기** — 사용자가 어느 언어로 말해도 활성화되도록.
+- **450자 이내(공백 포함), 트리거 문구는 6개 안팎** — 목록 예산은 설치된 모든 스킬이 나눠 쓴다. 같은 의도의 말바꿈을 나열하지 말고 서로 다른 의도를 대표하는 문구만 남긴다. 모델은 문구 일치가 아니라 의미로 고른다.
+- **인접 스킬과의 경계는 남긴다** — "수정까지는 self-feedback-loop가 담당"처럼 어느 스킬로 갈지 가르는 문장은 트리거 문구보다 먼저 지킨다.
+- **수동 스킬은 트리거 문구를 쓰지 않는다** — `disable-model-invocation: true`면 description이 모델 목록에 실리지 않는다. `/` 메뉴에서 사람이 읽을 한두 문장만 쓴다.
 
 ### 3. 본문 구조
 
@@ -86,7 +90,7 @@ description: > # 필수. 1-1024자, < > 금지
 - 명령형 사용 ("Run…", "Save…" — "You should…" 금지)
 - ALWAYS/NEVER 대신 **이유 설명**
 - 출력 포맷이 있으면 템플릿 명시
-- **Gotchas 섹션 필수** — 실제 실패/엣지케이스에서 빌드업. 스킬에서 가장 가치 높은 콘텐츠.
+- **Gotchas 섹션** — 실제 실패/엣지케이스에서 빌드업. 스킬에서 가장 가치 높은 콘텐츠. 겪은 실패가 아직 없으면 지어내지 말고, 실사용에서 틀린 뒤에 한 줄씩 추가한다.
 - **Don't State the Obvious** — Claude가 이미 아는 것(일반적 코딩 패턴, 프레임워크 기본)은 쓰지 말 것. Claude가 잘 못하는 부분만 집중.
 - **Avoid Railroading** — 모든 단계를 과도하게 지정하면 엣지케이스에서 유연성이 떨어진다. 핵심 제약만 명시하고 판단 여지를 남길 것.
 
@@ -135,7 +139,7 @@ description: > # 필수. 1-1024자, < > 금지
 반복되는 bash 명령 조합이나 복잡한 옵션을 `scripts/`에 추출한다. Claude가 스크립트를 직접 실행하므로 안정성이 높아지고, 컨텍스트도 소비하지 않는다.
 
 - 스크립트에 `#!/usr/bin/env bash`와 `set -euo pipefail` 포함
-- SKILL.md에서 `bash scripts/<name>.sh`로 호출
+- **경로는 `$SKILL_DIR` 기준** — 본문에 "`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다."를 한 줄 두고 `bash "$SKILL_DIR/scripts/<name>.sh"`로 호출한다. 스킬은 다른 프로젝트의 cwd에서, 플러그인이 아닌 `npx skills add` 설치로, Claude Code가 아닌 에이전트에서도 실행된다. 그래서 cwd 상대 경로(`scripts/x.sh`), 레포 상대 경로(`skills/<name>/scripts/x.sh`), `${CLAUDE_PLUGIN_ROOT}`·`${CLAUDE_SKILL_DIR}`는 쓰지 않는다. 표나 산문에서 파일을 가리킬 때는 `scripts/<name>.sh`로 써도 된다.
 - **Fallback 절차 병기** — 스크립트가 실패하거나 의존 도구가 없을 때의 수동 대안을 SKILL.md에 함께 적는다. video-subtitle-dl은 yt-dlp 부재 시 수동 절차를, trace-change-why는 세션 파일 부재 시 git blame fallback을 제공.
 - **조합 가능한 코드 제공** — 단순 명령 래퍼 외에, Claude가 즉석에서 조합할 수 있는 함수 라이브러리를 `scripts/`에 포함하는 것도 효과적. 예: 데이터 분석 스킬에서 warehouse 접속 함수 모음을 제공하면 Claude가 이를 조합해 고급 쿼리를 생성.
 - ref: `trace-change-why/scripts/find-session.sh`, `video-subtitle-dl/scripts/fetch-subs.sh`
@@ -160,25 +164,33 @@ description: > # 필수. 1-1024자, < > 금지
 
 복잡한 스킬이 사용자별 설정을 필요로 할 때(Slack 채널, API 키 경로, 프로젝트별 옵션 등):
 
-- `config.json`을 스킬 디렉토리에 저장하는 패턴 사용
-- 구조화된 선택이 필요하면 `AskUserQuestion` 도구로 질문
-- 플러그인 환경에서는 `${CLAUDE_PLUGIN_DATA}/`에 설정 저장 (업그레이드에 안전)
+- 사용자 로컬 값은 `~/.config/<skill-name>/config.json`에 둔다. 스킬 디렉토리는 재설치 때 덮어써지고, 레포에는 개인 값을 커밋하지 않는다.
+- 파일이 없으면 필요한 값을 한 번에 물어 만든 뒤 진행한다. 구조화된 선택이 필요하면 에이전트의 질문 도구(Claude Code는 `AskUserQuestion`)를 쓴다.
+- 대상 프로젝트에 속한 설정은 그 repo에 둔다 (figma-spec-sync의 `figma-spec-sync.json`).
+- ref: `daily-work-report/SKILL.md`의 "설정" 섹션
 
 ### Memory — 데이터 저장
 
 스킬이 실행 이력이나 설정을 기억해야 할 때, 파일 기반 저장소를 활용한다.
 
-- 업그레이드 시 삭제될 수 있는 스킬 디렉토리 대신 안정적 경로 사용
-  - 플러그인: `${CLAUDE_PLUGIN_DATA}/`
-  - 단독 스킬: `~/history/` 등 사용자 홈 하위
+- 스킬 디렉토리에 쓰지 않는다. 재설치 때 덮어써진다. `~/history/`처럼 사용자 홈 하위의 스킬 전용 경로를 쓴다.
+- `${CLAUDE_PLUGIN_DATA}`는 플러그인으로 설치한 스킬에서만 값이 있어 이 레포 스킬에는 쓰지 않는다.
 - JSONL, JSON, markdown 등 자유 포맷
 - ref: `session-history/SKILL.md`의 "이력 관리" 섹션
+
+### On-demand 훅 — 스킬이 불린 뒤에만 켜지는 가드
+
+frontmatter `hooks:`에 settings 훅과 같은 형식으로 선언하면 스킬이 호출된 뒤에 등록된다. 평소에는 방해가 되지만 특정 작업 중에는 필요한 차단에 쓴다. 예: 지정 디렉토리 밖 Edit/Write 차단(디버깅 중 범위 고정), 위험 작업 세션의 파괴적 명령 차단.
+
+- 스킬 실행이 끝나도 그 대화가 끝날 때까지 유지된다. "이 스킬을 부른 세션 전체에 걸린다"를 전제로 설계한다.
+- Claude Code 전용이다. 다른 에이전트는 `hooks:`를 무시하므로 안전을 훅에만 맡기지 말고 본문의 Mode 선언과 함께 둔다.
+- 모든 세션에 상시 걸 가드는 스킬 훅이 아니라 `setup-machine`의 `sync.py` 컴포넌트로 등록한다.
 
 ## 상세 참조
 
 다음 항목의 상세 스펙은 `references/guide.md` 참조:
 
-- Frontmatter 전체 필드 (선택 필드 포함)
+- Frontmatter 전체 필드 (선택 필드, Claude Code 전용 필드 포함)
 - Description 최적화 (trigger eval 프로세스)
 - AGENTS.md vs Skills 사용 기준
 - Skill 생성 워크플로우 (skill-creator 코어 루프)

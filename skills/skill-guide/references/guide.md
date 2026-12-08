@@ -23,6 +23,25 @@ user-invocable: false             # 선택. false면 에이전트만 호출 가�
 ---
 ```
 
+Claude Code 전용 필드. 다른 에이전트는 무시하므로 스킬 동작이 이 필드에만 기대면 안 된다:
+
+```yaml
+when_to_use: "추가 트리거 문맥"   # 목록에서 description 뒤에 붙는다. 길이 상한을 description과 나눠 쓴다
+argument-hint: "[issue-number]"   # `/` 자동완성에 보이는 인자 힌트
+allowed-tools: Bash(git *) Read   # 스킬 활성 중 권한 확인 없이 쓸 도구
+context: fork                     # 스킬을 subagent 컨텍스트에서 실행. `agent:`로 subagent 타입 지정
+model: sonnet                     # 그 턴(또는 fork된 subagent)에 쓸 모델
+paths: "src/**/*.ts"              # 이 glob의 파일을 다룰 때만 스킬을 활성화
+hooks:                            # 스킬이 호출된 뒤 대화가 끝날 때까지 등록되는 훅 (settings 훅과 같은 형식)
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "<script>"
+```
+
+필드 목록은 바뀐다. 쓰기 전에 https://code.claude.com/docs/en/skills 의 frontmatter reference를 확인한다.
+
 ### 본문 (Markdown)
 
 - 에이전트가 따를 지시사항, 워크플로우, 가이드라인
@@ -39,7 +58,7 @@ description은 에이전트가 스킬 활성화를 결정하는 **유일한 기�
 
 **권장 패턴**:
 - 스킬이 하는 일 + **구체적 트리거 컨텍스트** 모두 포함
-- 약간 "pushy"하게 작성 — 관련될 수 있는 상황을 넓게 명시
+- 관련될 수 있는 상황을 빠뜨리지 않되 길이는 아낀다 — 목록 예산은 설치된 모든 스킬이 나눠 쓰고, 넘치면 적게 불린 스킬부터 description이 빠진다. 같은 의도의 말바꿈 대신 서로 다른 의도를 대표하는 문구를 고른다
 - 추상적 설명 대신 사용자가 실제 말할 법한 문구 포함
 
 ```yaml

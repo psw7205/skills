@@ -65,7 +65,7 @@ Claude Code, Codex CLI, OpenCode, Antigravity 등 여러 코딩 에이전트에�
 |------|------|------------|
 | `prompt` | 프롬프트 다듬기/생성 (진단 기반 구조·기법·표현 개선) | "프롬프트 다듬어줘", "refine prompt" |
 | `humanizer` | 문장과 글의 AI 티 검사 + 한국어 번역투/GPT 말투 rewrite | "문장 검사", "AI 티 제거", "번역투 고쳐", "GPT 말투 빼줘", "humanize this" |
-| `skill-guide` | 새 스킬 작성 시 참조하는 스펙/구조/워크플로우 가이드 | "스킬 만들어줘", "새 skill 추가" |
+| `skill-guide` | 새 스킬 작성 시 참조하는 스펙/구조/워크플로우 가이드. Claude Code transcript에서 스킬별 호출 수를 집계 | "스킬 만들어줘", "새 skill 추가" |
 | `clean-memory` | 프로젝트 메모리 스캔 → CLAUDE.md 중복 삭제 + 범용 규칙 글로벌 승격 | "메모리 정리해줘", "clean memory" |
 
 ### 구현 패턴
