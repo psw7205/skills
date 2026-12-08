@@ -1,16 +1,10 @@
 ---
 name: setup-dotfiles
 description: >
-  셸 설정, git/delta 공통 설정, Homebrew 패키지, mise 툴체인의 기준선을 새 머신에 설치하거나 현재 머신과 대조하는 스킬.
-  번들된 zshenv·zprofile·zshrc·gitconfig·Brewfile·mise 설정을 기존 파일과 병합하고, 머신 고유 값은 로컬 파일로 분리한다.
-  `claude --resume`·`codex resume` Tab에서 세션을 고르는 resume-completion zsh 플러그인도 설치·갱신한다.
-  "dotfiles 설치", "zshrc 셋업", "셸 설정 이식", "셸 설정 정리", "zshenv zprofile zshrc 역할 점검",
-  "non-interactive 셸에서 PATH 안 잡혀", "brew 패키지 설치", "Brewfile 적용",
-  "gitconfig 설정", "delta 설정", "git diff 설정",
-  "mise 툴체인 설정", "dotfiles 대조", "brew 목록 갱신해줘",
-  "resume 자동완성", "claude resume tab", "codex resume tab", "세션 picker 설치", "세션 자동완성 안 떠",
-  "install dotfiles", "setup shell config", "setup gitconfig", "setup delta", "apply Brewfile", "zsh startup files",
-  "install resume completion" 등에서 트리거.
+  셸 설정(zshenv·zprofile·zshrc), git/delta 공통 설정, Homebrew 패키지, mise 툴체인의 기준선을
+  새 머신에 설치하거나 현재 머신과 대조한다. 번들 설정을 기존 파일과 병합하고 머신 고유 값은
+  로컬 파일로 분리하며, `claude --resume`·`codex resume` Tab에서 세션을 고르는
+  resume-completion zsh 플러그인도 설치·갱신한다.
 disable-model-invocation: true
 ---
 

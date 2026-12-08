@@ -1,15 +1,9 @@
 ---
 name: setup-machine
 description: >
-  머신의 에이전트 환경을 한 요청으로 맞추는 스킬. 새 머신 셋업, 머신 간 싱크, 스킬 업데이트 반영을 같은 절차로 처리한다.
+  머신의 에이전트 환경을 한 요청으로 맞춘다. 새 머신 셋업, 머신 간 싱크, 스킬 업데이트 반영을 같은 절차로 처리한다.
   dotfiles와 herdr는 하위 스킬에 위임하고, Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline,
   셸 가드, Artifact 가드, verify-gate, 세션 로그)은 sync 스크립트로 check → apply한다.
-  "새 머신 셋업", "이 머신 환경 구성해줘", "에이전트 환경 맞춰줘", "싱크 맞춰줘", "스킬 업데이트 반영해줘",
-  "셋업 점검", "뭐가 빠졌는지 봐줘", "글로벌 설정 설치", "공용 CLAUDE.md 설치", "hooks 설치", "guard 설치",
-  "codex hook 설치", "훅 제거", "rg -r 막아줘", "아티팩트 막아줘", "verify gate 설치", "verify gate 꺼줘",
-  "미확인 보고 차단", "세션 로그 훅 설치", "세션 자동 기록", "세션 로그 제거", "statusline 설치", "상태바 설치",
-  "output style 설치", "한국어 output style", "답변이 영어로 나와",
-  "setup this machine", "sync agent config", "install hooks", "install verify gate", "install statusline" 등에서 트리거.
 disable-model-invocation: true
 ---
 

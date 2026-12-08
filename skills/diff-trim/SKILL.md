@@ -1,16 +1,12 @@
 ---
 name: diff-trim
 description: >
-  작업을 끝낸 diff에서 이번 변경이 더한 군살을 찾아 동작 변경 없이 걷어내는 스킬. 코드를
-  되풀이하는 주석, 변경 과정을 서술한 주석, 한 곳에서만 쓰는 helper·wrapper·추상화, 계약상
-  불가능한 상태 방어, 삼키거나 rethrow만 하는 try/catch, 구현을 복제한 테스트, 요청 밖 구조가
-  대상이며 이번 변경이 추가한 hunk만 본다. "diff 다이어트", "diff 줄여", "diff 간결하게",
-  "군살 빼", "불필요한 주석 지워", "주석 너무 많아", "과잉 주석 정리", "over-engineering 걷어내",
-  "helper 왜 만들었어", "방어 코드 과해", "코드 정리하고 마무리", "커밋 전에 정리",
-  "trim the diff", "make this change concise", "clean up this diff", "strip unnecessary comments",
-  "simplify this change", "deslop", "remove AI slop" 등에서 트리거. 코딩 작업을 마치고 커밋하기 전
-  마지막 점검으로도 쓴다. 결함·리스크를 찾는 리뷰는 diff-review, plan 기준 review-fix 루프는
-  self-feedback-loop, 산문의 AI 티는 humanizer가 담당한다.
+  작업을 끝낸 diff에서 이번 변경이 더한 군살을 동작 변경 없이 걷어내는 스킬. 코드를 되풀이하거나
+  변경 과정을 서술한 주석, 한 곳에서만 쓰는 helper·추상화, 계약상 불가능한 상태 방어,
+  삼키기만 하는 try/catch, 구현을 복제한 테스트가 대상이며 이번 변경이 추가한 hunk만 본다.
+  "diff 다이어트", "군살 빼", "주석 너무 많아", "over-engineering 걷어내", "커밋 전에 정리",
+  "trim the diff", "deslop" 등에서 트리거. 커밋 전 마지막 점검으로도 쓴다. 결함·리스크 리뷰는
+  diff-review, plan 기준 review-fix 루프는 self-feedback-loop, 산문의 AI 티는 humanizer가 담당한다.
 ---
 
 # Diff Trim

@@ -1,14 +1,11 @@
 ---
 name: setup-herdr-app
 description: >
-  Herdr 데스크톱 앱(herdr-app)에 이 레포가 관리하는 오버레이 mod와 단축키를 설치·갱신·대조하는 스킬.
-  공식 `main` 레이아웃을 복제하지 않고 그대로 유지한 채, 자주 쓰는 지시를 한 번에 보내는 프롬프트 팝업(quick-prompts),
+  Herdr 데스크톱 앱(herdr-app)에 이 레포가 관리하는 오버레이 mod와 단축키를 설치·갱신·대조한다.
+  공식 `main` 레이아웃을 그대로 둔 채 자주 쓰는 지시를 보내는 프롬프트 팝업(quick-prompts),
   에이전트가 있는 탭을 cmd-w로 닫기 전에 묻는 close-guard, cmd-alt-좌우로 끝 pane을 넘어 옆 탭으로 가는
   pane-edge-left/right를 다룬다.
   herdr TUI 설정 이식은 setup-herdr, 에이전트·터미널 제어는 herdr-core(`hc`)가 담당한다.
-  "herdr 앱 mod 설치", "프롬프트 버튼 설치", "quick-prompts 갱신", "버튼 문구 바꿔줘",
-  "cmd-w 탭 닫기 확인", "close-guard 설치", "pane 끝에서 다음 탭으로", "pane-edge 설치",
-  "install herdr app mods", "update quick prompts" 등에서 실행.
 disable-model-invocation: true
 ---
 

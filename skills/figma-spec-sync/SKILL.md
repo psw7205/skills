@@ -2,11 +2,10 @@
 name: figma-spec-sync
 description: >
   Figma 기획 파일을 기계 추출 스냅샷(md + 선택 PNG)으로 받아 이전 판본과의 구조 delta(섹션·화면·기획 설명)를 뽑고,
-  그 변경을 구현 실물과 대조해 기존 정합 plan(대조표)의 작업 항목으로 라우팅하는 워크플로 skill.
-  Figma REST API를 직접 부르므로 MCP 없이 반복 pull이 되고, 파일 version 게이트로 "plan이 아직 반영하지 않은 pull"을 판정한다.
-  "figma 동기화", "figma 스냅샷 받아", "figma 뭐 바뀌었나", "figma diff", "기획 변경 확인", "figma 변경으로 계획 세워줘",
-  "figma 정합 plan", "디자인 대조표 만들어", "figma sync", "figma spec snapshot", "figma delta", "what changed in figma",
-  "align implementation with figma", "figma-spec-sync" 등에서 트리거. 디자인→코드 생성이나 Figma 파일 편집은 다루지 않는다.
+  그 변경을 구현 실물과 대조해 기존 정합 plan(대조표)의 작업 항목으로 라우팅하는 워크플로 스킬.
+  Figma REST API를 직접 불러 MCP 없이 반복 pull하고, 파일 version 게이트로 plan에 반영되지 않은 pull을 판정한다.
+  "figma 동기화", "figma 뭐 바뀌었나", "기획 변경 확인", "figma 정합 plan", "디자인 대조표 만들어",
+  "figma sync", "what changed in figma" 등에서 트리거. 디자인→코드 생성이나 Figma 파일 편집은 다루지 않는다.
 ---
 
 # figma-spec-sync

@@ -4,9 +4,8 @@ description: >
   macOS 개발 머신의 repo 트리(~/Repository 같은 여러 repo 묶음)를 외장 볼륨, 다른 Mac, Linux·WSL 머신으로
   rsync 병렬 복사·백업·미러링하는 스킬. .git은 보존하고 재생성 가능한 산출물은 제외하며,
   대상 파일시스템에 따라 한글 파일명 NFD→NFC 변환과 rsync 바이너리(openrsync vs rsync 3.x)를 고른다.
-  "repo 백업", "레포 통째로 옮겨", "Repository 외장하드로 백업", "WSL로 레포 복사", "리눅스로 레포 미러링",
-  "새 맥으로 레포 옮기기", "rsync로 동기화", "한글 파일명 깨져", "git status가 deleted untracked로 가득",
-  "backup my repos", "mirror repositories to linux", "rsync repos to wsl", "copy workspace to new machine" 등에서 트리거.
+  "repo 백업", "레포 통째로 옮겨", "WSL로 레포 복사", "새 맥으로 레포 옮기기", "한글 파일명 깨져",
+  "backup my repos", "rsync repos to wsl" 등에서 트리거.
 ---
 
 # repo-mirror

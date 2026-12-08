@@ -4,11 +4,9 @@ description: >
   네이버 클라우드 플랫폼(NCP, ncloud) 공식 문서를 llms.txt 인덱스와 원문 markdown으로
   받아 읽는 스킬. guide·api·gov·fin 문서의 slug 검색, 원문 .md 저장, 한 상품 문서 전체
   수집 후 grep으로 "문서에 있다/없다"를 판정한다. WAF 403·slug 404·WebFetch 요약 누락을 피한다.
-  "ncloud 문서 확인해", "NCP 문서 봐줘", "네이버 클라우드 가이드", "ncloud 가이드 확인",
-  "NCP API 스펙", "NCP 공식 문서에서 확인", "Cloud DB for PostgreSQL 문서", "NKS 문서",
-  "Object Storage 문서", "Global Edge 문서", "NCP 가격", "guide.ncloud-docs.com",
-  "api.ncloud-docs.com", "check ncloud docs", "NCP documentation", "naver cloud docs" 등에서
-  트리거. ncloud-docs.com URL을 받았을 때도 트리거. NCP API 호출 자체는 다루지 않는다.
+  "ncloud 문서 확인해", "NCP 가이드 봐줘", "NCP API 스펙", "NKS 문서", "NCP 가격",
+  "check ncloud docs" 등과 ncloud-docs.com URL을 받았을 때 트리거.
+  NCP API 호출 자체는 다루지 않는다.
 ---
 
 # ncloud-docs

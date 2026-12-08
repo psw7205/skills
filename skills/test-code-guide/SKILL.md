@@ -4,13 +4,8 @@ description: >
   테스트 코드 작업 스킬. 작성 전 설계 점검(무엇을 어느 레벨에서 어떤 기법으로),
   작성 중 품질 규범, 기존 테스트 리뷰 3모드를 지원하고 구현 미러링,
   무의미한 커버리지 채우기, 비결정성, 테스트 간 결합을 막는다.
-  "테스트 짜줘", "테스트 코드 작성해줘", "이 함수 테스트 추가",
-  "unit test 추가", "통합 테스트 짜줘", "E2E 테스트 추가해줘",
-  "테스트 케이스 도출해줘", "테스트 어떻게 짜지", "어떤 테스트가 필요해",
-  "TDD로 구현해줘", "테스트 코드 리뷰", "테스트 검토해줘", "커버리지 올려줘",
-  "flaky 테스트 고쳐줘", "테스트 전략", "write tests", "add unit tests",
-  "write integration tests", "test this function", "review my tests",
-  "improve test coverage", "fix flaky test", "testing strategy" 등에서 트리거.
+  "테스트 짜줘", "테스트 케이스 도출해줘", "TDD로 구현해줘", "테스트 코드 리뷰",
+  "flaky 테스트 고쳐줘", "커버리지 올려줘", "write tests", "review my tests" 등에서 트리거.
   기존 테스트를 실행만 해달라는 요청에는 트리거하지 않고,
   리뷰-수정-커밋 반복 루프 전체는 self-feedback-loop가 담당한다.
 ---

@@ -3,12 +3,10 @@ name: worktree-lifecycle
 description: >
   git worktree 기반 task workflow의 lifecycle 단계를 식별하고 단계별 inspect 항목,
   결정 트리, 체크리스트를 안내하는 스킬. 자동 실행은 하지 않는다.
-  "worktree 만들까", "여기서 바로 할까", "fast-path", "slug 뭐로 할까",
-  "이거 분량이 작아서 main에서 해도 될까", "plan scaffold commit", "worktree 정리",
-  "main 머지 준비", "squash merge", "branch 삭제해도 돼", "worktree remove",
-  "logical DB drop", "followups 정리", "plan archive" 같은 요청에서 트리거.
-  작업 시작 전 fast-path 판단과 squash & cleanup이 주 시점이고, 그 사이 Working,
-  Squash 직전 정리도 보조로 다룬다. 특정 경로, 스크립트 이름, DB 이름 규칙, branch 이름은 고정하지 않는다.
+  작업 시작 전 fast-path 판단과 squash & cleanup이 주 시점이다.
+  "worktree 만들까", "main에서 바로 해도 될까", "slug 뭐로 할까", "worktree 정리",
+  "squash merge", "branch 삭제해도 돼", "followups 정리", "plan archive" 등에서 트리거.
+  특정 경로, 스크립트 이름, DB 이름 규칙, branch 이름은 고정하지 않는다.
 ---
 
 # Worktree Lifecycle

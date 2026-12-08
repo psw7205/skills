@@ -3,12 +3,9 @@ name: api-crud-pattern
 description: >
   API backend CRUD 작업 전 domain shape, endpoint baseline, delete/restore,
   recursive delete, identifier, projection, conflict policy, scoped/tree
-  resource를 점검하는 스킬. CRUD API 구현, CRUD plan, API CRUD 검토,
-  resource CRUD 추가, admin CRUD, soft-delete, restore endpoint,
-  recursive delete, scoped resource, tree resource, REST resource design,
-  add CRUD endpoint, CRUD review, CRUD API pattern, delete semantics,
-  identifier surface, response projection, conflict policy, "CRUD 패턴 확인"
-  등의 요청에서 트리거.
+  resource를 점검하는 스킬.
+  "CRUD API 구현", "CRUD plan", "resource CRUD 추가", "soft-delete", "restore endpoint",
+  "CRUD 패턴 확인", "add CRUD endpoint", "CRUD review" 등에서 트리거.
 ---
 
 # API CRUD Pattern

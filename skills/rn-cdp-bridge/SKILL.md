@@ -1,20 +1,13 @@
 ---
 name: rn-cdp-bridge
 description: >
-  React Native 0.77+에서 제거된 Metro 로그 포워딩을 CDP WebSocket으로 대체하는 런북.
-  console.log 출력 복구, 네트워크 요청 모니터링, InspectorProxy 타겟 디스커버리,
-  브릿지 스크립트를 통한 터미널 스트리밍을 다룬다.
-  release 빌드 크래시(Hermes minify로 스택이 안 풀릴 때)를 debug+Metro로 전환해
-  CDP/LogBox로 정확한 에러를 잡는 셋업(디버그 빌드·adb reverse·권한 우회·타겟 선택)과
-  실기기 debug 빌드를 막는 툴체인 함정(Gradle·JBR, CocoaPods·Ruby, 좀비 캐시 경로)도 포함.
-  "console.log가 안 보여", "Metro 로그가 안 나와", "RN 로그가 안 찍혀",
-  "RN console.log not showing", "Metro logs missing", "CDP 연결",
-  "DevTools 연결 안 됨", "RN network debugging", "RN 디버깅 런북",
-  "RN 크래시 원인 분석", "release 크래시가 안 잡혀", "debug 빌드로 에러 확인",
-  "RedBox 에러 캡처", "화면 진입하면 죽어",
-  "실기기 빌드 안 돼", "pod install 에러", "gradle sync 실패", "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
-  "Negative time", "RN device build fails"
-  등에서 트리거.
+  React Native 0.77+에서 사라진 Metro 로그 포워딩을 CDP WebSocket으로 대체하는 디버깅 런북.
+  console.log·네트워크 요청을 터미널로 스트리밍하고, release 크래시를 debug+Metro로 전환해
+  CDP/LogBox로 실제 에러를 잡는 셋업과 실기기 debug 빌드를 막는 툴체인 함정(Gradle·JBR,
+  CocoaPods·Ruby, 캐시 경로)을 다룬다.
+  "RN console.log가 안 보여", "Metro 로그가 안 나와", "release 크래시가 안 잡혀",
+  "화면 진입하면 죽어", "실기기 빌드 안 돼", "pod install 에러",
+  "RN logs missing", "RN device build fails" 등에서 트리거.
 ---
 
 # RN Metro CDP

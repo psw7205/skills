@@ -3,12 +3,10 @@ name: tailnet-server-hardening
 description: >
   클라우드 VM의 관리 경로를 Tailscale로 옮기고 공개 SSH를 닫는 하드닝 절차와,
   바깥·서버 안·공급자 control plane 세 관측 지점에서 read-only로 상태를 점검하는 스크립트를 제공하는 스킬.
-  노드 키 만료 끄기, sshd 실효값 확인, 2중 방화벽, 웹 포트를 CDN(Cloudflare) 대역으로 제한, 비상 접근 경로 확보를 다룬다.
-  OCI 전용 절차(Security List, 시리얼 콘솔, Run Command)는 참고 문서로 포함한다.
-  "서버 SSH 포트 닫기", "tailscale로만 서버 접속", "22번 막아줘", "tailscale ssh 전환", "서버 하드닝",
-  "노드 키 만료", "서버 헬스체크", "origin 직접 접근 막기", "cloudflare IP만 허용", "OCI 서버 접속 안 돼",
-  "시리얼 콘솔 접속", "close public ssh", "tailscale only ssh", "harden vps", "server healthcheck",
-  "restrict origin to cloudflare", "node key expired" 등에서 트리거.
+  노드 키 만료, sshd 실효값, 2중 방화벽, 웹 포트의 CDN(Cloudflare) 대역 제한, 비상 접근 경로를 다루고
+  OCI 전용 절차를 참고 문서로 포함한다.
+  "서버 SSH 포트 닫기", "tailscale로만 서버 접속", "서버 하드닝", "서버 헬스체크",
+  "cloudflare IP만 허용", "OCI 서버 접속 안 돼", "harden vps", "node key expired" 등에서 트리거.
 ---
 
 # tailnet-server-hardening

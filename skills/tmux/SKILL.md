@@ -4,14 +4,9 @@ description: >
   tmux를 통해 Claude Bash 도구 바깥의 프로세스와 상호작용하는 스킬.
   send-keys로 명령 전달, capture-pane으로 출력 읽기.
   SSH 원격 서버, 로컬 dev 서버 로그, 다른 Claude/Codex 인스턴스,
-  장시간 빌드/테스트 등 다양한 시나리오에 대응.
-  "서버 확인해줘", "ssh로 ~해줘", "원격에서 실행", "배포해줘",
-  "서버 로그 확인", "dev 서버 로그 봐줘", "다른 터미널에서 실행해줘",
-  "빌드 돌려놓고 결과 확인", "codex한테 시켜줘", "pane 확인",
-  "tmux 세션 만들어", "로그 모니터링", "백그라운드에서 실행",
-  "run on remote", "deploy to server", "check the server",
-  "check dev server logs", "run in another terminal",
-  "send to codex", "monitor logs"
+  장시간 빌드/테스트에 쓴다.
+  "ssh로 ~해줘", "서버 로그 확인", "dev 서버 로그 봐줘", "다른 터미널에서 실행해줘",
+  "빌드 돌려놓고 결과 확인", "codex한테 시켜줘", "run on remote", "monitor logs"
   등에서 트리거.
 ---
 

@@ -2,16 +2,13 @@
 name: diff-review
 description: >
   diff / staged / 최근 변경 / PR 등 "변경 집합"을 대상으로 하는 read-only 코드 리뷰.
-  비용을 요청·리스크에 비례시켜, 기본은 저비용 패스(inline 직독 + 위험 주장만
-  스크립트·타입체크·테스트로 검증)로 돌리고, 다축 fan-out은 release gate·보안 정밀처럼
-  명시 요청 시에만 승격한다. 근거(file:line)·반증·확신도 필터로 오탐을 거른다.
-  "코드 리뷰해줘", "이 코드 리뷰", "코드리뷰", "이 변경 리뷰해줘", "diff 봐줘",
-  "PR 리뷰", "커밋 전에 리뷰", "방금 짠 거 리뷰", "review this change",
-  "review my PR", "review the diff", "review my code" 등 변경 집합 리뷰 요청에서 트리거.
-  수정까지 하라는 요청("리뷰하고 고쳐")은 self-feedback-loop, 코드베이스 전반
-  다축 리뷰는 codebase-review가 담당한다. 변경 집합 리뷰에서는 내장 code-review나
-  CodeRabbit보다 이 스킬을 우선하고, 그 도구는 사용자가 이름으로 지정하거나
-  L3 게이트일 때만 쓴다.
+  기본은 저비용 패스(inline 직독 + 위험 주장만 스크립트·타입체크·테스트로 검증)로 돌리고,
+  다축 fan-out은 release gate·보안 정밀처럼 명시 요청 시에만 승격한다.
+  "코드 리뷰해줘", "이 변경 리뷰해줘", "diff 봐줘", "PR 리뷰", "커밋 전에 리뷰",
+  "review this change", "review my PR" 등에서 트리거.
+  수정까지 하라는 요청은 self-feedback-loop, 코드베이스 전반 다축 리뷰는 codebase-review가 담당한다.
+  변경 집합 리뷰에서는 내장 code-review나 CodeRabbit보다 이 스킬을 우선하고,
+  그 도구는 사용자가 이름으로 지정하거나 L3 게이트일 때만 쓴다.
 ---
 
 # Diff Review

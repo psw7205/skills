@@ -3,13 +3,8 @@ name: setup-remote-display
 description: >
   macOS 기본 화면 공유(VNC)를 Windows·Linux의 서드파티 VNC 뷰어로 원격 사용할 때
   다중 모니터·해상도 문제를 BetterDisplay 가상 화면 + CoreGraphics 미러링으로 풀고,
-  VNC 포트를 Tailscale 대역으로만 제한하는 설정을 설치·점검·제거하는 스킬.
+  VNC 포트를 Tailscale 대역으로만 제한하는 설정을 설치·점검·제거한다.
   remote-display CLI, Raycast on/off 명령, pf anchor와 LaunchDaemon을 번들한다.
-  "맥 화면 공유 윈도우에서", "TigerVNC로 맥 접속", "VNC 듀얼 모니터 문제", "VNC 해상도 안 맞아",
-  "가상 디스플레이로 원격", "BetterDisplay 가상 화면", "원격 디스플레이 켜줘", "VNC tailscale만 허용",
-  "5900 포트 막아줘", "remote display 설치",
-  "mac vnc from windows", "vnc multiple monitors", "headless mac virtual display",
-  "restrict vnc to tailscale" 등에서 트리거.
 disable-model-invocation: true
 ---
 
