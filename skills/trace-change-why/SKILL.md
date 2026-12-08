@@ -39,9 +39,9 @@ description: >
 
 **빠른 검색 — `scripts/find-session.sh` 사용:**
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/trace-change-why/scripts/find-session.sh" "<파일명 또는 경로 일부>"
+bash "$SKILL_DIR/scripts/find-session.sh" "<파일명 또는 경로 일부>"
 ```
-`CLAUDE_PLUGIN_ROOT`가 없는 환경에서는 스킬 디렉토리의 절대 경로를 직접 사용한다.
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 스크립트가 세션 디렉토리 경로 변환, 후보 세션 탐색, tool/context match 출력까지 한 번에 수행한다.
 `session-bridge`가 함께 설치되어 있으면 공통 locator의 `grep-file` 모드에 위임하고, 없으면 자체 fallback으로 동작한다.
 

@@ -20,7 +20,7 @@ description: >
 | `scripts/mirror.sh` | 최상위 항목별 병렬 rsync. `mirror.sh [options] SRC DEST`, 옵션은 `--help` |
 | `references/excludes-base.txt` | 재생성 가능한 산출물 기본 제외 목록 |
 
-`~/.agents/skills/repo-mirror/` 또는 `${CLAUDE_PLUGIN_ROOT}/skills/repo-mirror/`로 resolve한다. 스크립트는 `bash`로 실행한다 — `--split` 목록의 단어 분할이 zsh에서는 다르게 동작한다.
+경로는 `SKILL_DIR`(이 SKILL.md가 있는 디렉토리) 기준이다. 셸 상태가 호출 간에 유지되지 않으므로 `bash "$SKILL_DIR/scripts/mirror.sh"`처럼 절대 경로를 매번 쓴다. 스크립트는 `bash`로 실행한다 — `--split` 목록의 단어 분할이 zsh에서는 다르게 동작한다.
 
 ## 절차
 

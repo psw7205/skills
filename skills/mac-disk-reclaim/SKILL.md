@@ -15,7 +15,7 @@ description: >
 
 ## 1. 측정 (read-only)
 
-`bash scripts/survey.sh [repo-root ...]`로 알려진 공간 소비처를 잰다. 아무것도 지우지 않는다. 스크립트에 없는 곳은 `du -hd1 <dir> | sort -rh`로 내려가며 찾는다.
+`bash "$SKILL_DIR/scripts/survey.sh" [repo-root ...]`로 알려진 공간 소비처를 잰다. 아무것도 지우지 않는다. `SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 스크립트에 없는 곳은 `du -hd1 <dir> | sort -rh`로 내려가며 찾는다.
 
 보고할 때는 실제로 잰 값만 쓴다. 아래 두 곳은 `du` 결과가 실제 사용량과 다르다.
 

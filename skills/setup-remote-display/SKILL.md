@@ -28,7 +28,7 @@ Mac↔Mac(Apple 화면 공유 앱)은 디스플레이 선택과 고성능 모드
 | `scripts/vnc-tailnet-only.pf` | `/etc/pf.anchors/vnc-tailnet-only` | 5900을 lo0와 Tailscale CIDR에서만 허용 |
 | `scripts/local.vnc-tailnet-only.plist` | `/Library/LaunchDaemons/` | 부팅 시 anchor 적재와 pf 활성화 |
 
-`~/.agents/skills/setup-remote-display/scripts/` 또는 `${CLAUDE_PLUGIN_ROOT}/skills/setup-remote-display/scripts/`로 resolve한다.
+경로는 `SKILL_DIR`(이 SKILL.md가 있는 디렉토리, 전역 설치 시 `~/.agents/skills/setup-remote-display/`) 기준이다. 셸 상태가 호출 간에 유지되지 않으므로 절대 경로를 매번 쓴다.
 
 `on`은 가상 화면을 연결하고 지정 해상도로 바꾼 뒤 주 화면으로 옮기고, 나머지 모든 디스플레이를 그 미러로 묶는다. `off`는 미러를 풀고 내장 디스플레이를 주 화면으로 되돌린 뒤 가상 화면을 끊는다. 구성은 `.forSession`으로 적용되어 로그아웃하면 원복된다.
 
@@ -48,12 +48,12 @@ Mac↔Mac(Apple 화면 공유 앱)은 디스플레이 선택과 고성능 모드
    BetterDisplay create -type=VirtualScreen -virtualScreenName="Virtual Remote" -aspectWidth=16 -aspectHeight=9 -virtualScreenHiDPI=off -useResolutionList=on -resolutionList=1280x720,1600x900,1920x1080,2560x1440
    ```
    HiDPI는 끈다. 1080p HiDPI는 실제 framebuffer가 3840×2160이라 VNC 전송량이 4배가 되고, 뷰어 쪽 모니터는 어차피 축소해서 보여준다. 해상도 목록에는 뷰어 모니터 해상도를 넣는다. 이름을 바꾸면 CLI 실행 환경에 `REMOTE_DISPLAY_NAME`을 준다.
-2. **CLI 설치** — `ln -sf <scripts>/remote-display.swift ~/.local/bin/remote-display`. symlink라 스킬 업데이트가 그대로 반영된다. `remote-display status`로 가상 화면이 `virtual`로 잡히는지 본다.
+2. **CLI 설치** — `ln -sf "$SKILL_DIR/scripts/remote-display.swift" ~/.local/bin/remote-display`. symlink라 스킬 업데이트가 그대로 반영된다. `remote-display status`로 가상 화면이 `virtual`로 잡히는지 본다.
 3. **Raycast 명령** — 기존 Raycast script directory가 있으면 그곳에, 없으면 `~/.config/raycast/script-commands/`를 만들어 두 파일을 복사한다. 새 디렉토리는 사용자가 Raycast 설정에서 등록해야 한다. 목록에 안 뜨면 `Reload Script Directories`.
 4. **pf (sudo)** — 에이전트가 sudo 암호를 받을 수 없으면 명령을 사용자에게 넘긴다.
    ```
-   sudo install -m 644 <scripts>/vnc-tailnet-only.pf /etc/pf.anchors/vnc-tailnet-only
-   sudo install -m 644 -o root -g wheel <scripts>/local.vnc-tailnet-only.plist /Library/LaunchDaemons/
+   sudo install -m 644 "$SKILL_DIR/scripts/vnc-tailnet-only.pf" /etc/pf.anchors/vnc-tailnet-only
+   sudo install -m 644 -o root -g wheel "$SKILL_DIR/scripts/local.vnc-tailnet-only.plist" /Library/LaunchDaemons/
    sudo launchctl bootstrap system /Library/LaunchDaemons/local.vnc-tailnet-only.plist
    sudo pfctl -a com.apple/250.vnc-tailnet-only -s rules
    ```

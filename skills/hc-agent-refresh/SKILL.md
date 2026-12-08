@@ -13,11 +13,13 @@ disable-model-invocation: true
 `hc server restart`나 core 업데이트는 실행 중인 프로그램을 살려 두므로 에이전트는 구버전 바이너리로 계속 돈다. `keep` 복구도 셸만 띄우고 원래 명령을 다시 실행하지 않는다. 이 스킬은 세션별로 종료 후 resume한다.
 
 ```bash
-python3 -I scripts/refresh.py                 # dry run: 대상과 실행할 명령만 출력
-python3 -I scripts/refresh.py --apply         # 전체 적용
-python3 -I scripts/refresh.py --apply t11 wsl-dev/info-card-text   # 주소·이름으로 한정
-python3 -I scripts/refresh.py --apply --force wsl-dev/t29          # 버전이 같아도 재시작
+python3 -I "$SKILL_DIR/scripts/refresh.py"                 # dry run: 대상과 실행할 명령만 출력
+python3 -I "$SKILL_DIR/scripts/refresh.py" --apply         # 전체 적용
+python3 -I "$SKILL_DIR/scripts/refresh.py" --apply t11 wsl-dev/info-card-text   # 주소·이름으로 한정
+python3 -I "$SKILL_DIR/scripts/refresh.py" --apply --force wsl-dev/t29          # 버전이 같아도 재시작
 ```
+
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 `hc ls`에 보이는 모든 머신을 다룬다. 바꿀 대상은 실행 중인 버전이 그 머신의 `<bin> --version`보다 낮은 세션이다.
 

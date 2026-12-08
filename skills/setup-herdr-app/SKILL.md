@@ -16,9 +16,11 @@ disable-model-invocation: true
 
 원본은 이 스킬의 `mods/`이고, 앱에서 실제로 쓰는 위치(`~/.config/herdr-app`, 또는 `$HERDR_APP_HOME`)에는 `scripts/install.py`로만 배포한다. 앱 폴더의 mod를 직접 고치면 다음 설치 때 원본으로 덮어써진다. 프롬프트 문구를 바꿀 때도 이 스킬의 파일을 고친 뒤 설치한다. 모든 mod는 개인 레이아웃 복제 없이 `mod.open` 오버레이로 동작하므로 Herdr의 공식 `main` 레이아웃 업데이트를 그대로 받는다. `keys.json`은 사람의 파일이라 `install.py`의 `KEYS`에 있는 바인딩만 바꾸고, 바꾸기 전에 `keys.json.bak-<시각>`으로 백업한다.
 
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
+
 ```bash
-python3 -I scripts/install.py          # check: 앱 폴더와 원본의 차이만 출력, 차이가 있으면 exit 1
-python3 -I scripts/install.py apply    # mod 복사 → 구 커스텀 레이아웃/mod 정리 → 키 설정 → herdr-app check
+python3 -I "$SKILL_DIR/scripts/install.py"          # check: 앱 폴더와 원본의 차이만 출력, 차이가 있으면 exit 1
+python3 -I "$SKILL_DIR/scripts/install.py" apply    # mod 복사 → 구 커스텀 레이아웃/mod 정리 → 키 설정 → herdr-app check
 ```
 
 ## 설치하는 것
@@ -48,7 +50,7 @@ close-guard는 사람 창에서 시험하지 않는다. 그 창에서 포커스�
 ```bash
 export HERDR_APP_HOME=$(mktemp -d "$TMPDIR/hg.XXXX")    # 소켓 경로 104바이트 제한 안쪽
 /Applications/Herdr.app/Contents/MacOS/Herdr &           # 두 번째 창
-python3 -I scripts/install.py apply
+python3 -I "$SKILL_DIR/scripts/install.py" apply
 herdr-app do space.new '{"name":"cg-test"}'
 herdr-app status                                         # space가 cg-test인지 먼저 확인
 herdr-app do mod.open '{"name":"close-guard"}'

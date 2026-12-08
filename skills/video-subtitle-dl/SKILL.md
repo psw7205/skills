@@ -39,15 +39,15 @@ pip install yt-dlp
 사용자로부터 영상 URL을 받는다. `scripts/fetch-subs.sh`로 자막 조회와 우선순위 다운로드를 한 번에 수행:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/video-subtitle-dl/scripts/fetch-subs.sh" "<URL>"
+bash "$SKILL_DIR/scripts/fetch-subs.sh" "<URL>"
 ```
 
 인증이 필요한 경우 추가 옵션 전달:
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/video-subtitle-dl/scripts/fetch-subs.sh" "<URL>" --cookies-from-browser chrome
+bash "$SKILL_DIR/scripts/fetch-subs.sh" "<URL>" --cookies-from-browser chrome
 ```
 
-`CLAUDE_PLUGIN_ROOT`가 없는 환경에서는 스킬 디렉토리의 절대 경로를 직접 사용한다.
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 스크립트 출력의 `RESULT:` 라인으로 다음 단계를 판단한다:
 - `ko_manual` / `ko_auto` → Step 4 (포맷 변환 및 저장)

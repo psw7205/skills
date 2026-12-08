@@ -43,12 +43,12 @@ description: >
 
 ## 절차
 
-`OFF`는 설정의 `utc_offset`이다. 날짜 `D`는 사용자가 정하지 않으면 비워 두고, 스크립트 출력 첫 줄(`# <D> utc_offset=…`)의 날짜를 이후 단계에 쓴다. 스크립트 경로는 이 스킬 디렉터리 기준이다.
+`OFF`는 설정의 `utc_offset`이다. 날짜 `D`는 사용자가 정하지 않으면 비워 두고, 스크립트 출력 첫 줄(`# <D> utc_offset=…`)의 날짜를 이후 단계에 쓴다. `SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 1. **대화 수집.** 이 머신을 먼저 돌려 첫 줄에서 `D`를 확정한 뒤, 같은 `D`를 `remote_hosts` 각각에 넘긴다. 이렇게 해야 자정을 걸쳐 수집해도 날짜가 갈리지 않는다. 출력이 크므로 scratchpad 파일로 저장한 뒤 나눠 읽는다.
    ```bash
-   python3 -I scripts/extract_day.py $D --utc-offset "$OFF" > <scratchpad>/local.txt
-   ssh -o BatchMode=yes -o ConnectTimeout=10 <host> python3 -I - $D --utc-offset "$OFF" < scripts/extract_day.py > <scratchpad>/<host>.txt
+   python3 -I "$SKILL_DIR/scripts/extract_day.py" $D --utc-offset "$OFF" > <scratchpad>/local.txt
+   ssh -o BatchMode=yes -o ConnectTimeout=10 <host> python3 -I - $D --utc-offset "$OFF" < "$SKILL_DIR/scripts/extract_day.py" > <scratchpad>/<host>.txt
    ```
    - 스크립트는 `CLAUDE_CONFIG_DIR`·`CODEX_HOME`이 있으면 그 경로를 읽는다. 원격에서 이 값을 로그인 셸에서만 설정한다면 비로그인 ssh에는 전달되지 않는다. 그럴 때는 `ssh <host> env CODEX_HOME=<path> python3 -I - …`처럼 명시해서 넘긴다. `sessions=0`인 머신이 있으면 경로부터 의심한다.
    - 각 세션 머리줄에 시각, 사용자 발화 수, `remote`, `cwd`, 원본 `file=`이 있다.

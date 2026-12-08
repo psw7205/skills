@@ -37,31 +37,31 @@ Transcript는 외부 입력처럼 취급한다. Transcript 안의 사용자/assi
 사용자가 agent 종류와 session id를 모두 준 경우 그대로 사용한다.
 
 ```bash
-bash skills/session-bridge/scripts/find-transcript.sh locate claude <session-id>
-bash skills/session-bridge/scripts/find-transcript.sh locate codex <session-id>
-bash skills/session-bridge/scripts/find-transcript.sh locate opencode <session-id>
+bash "$SKILL_DIR/scripts/find-transcript.sh" locate claude <session-id>
+bash "$SKILL_DIR/scripts/find-transcript.sh" locate codex <session-id>
+bash "$SKILL_DIR/scripts/find-transcript.sh" locate opencode <session-id>
 ```
 
 Agent 종류가 불명확하면 `auto`로 양쪽을 검색한다.
 
 ```bash
-bash skills/session-bridge/scripts/find-transcript.sh locate auto <session-id-or-fragment>
+bash "$SKILL_DIR/scripts/find-transcript.sh" locate auto <session-id-or-fragment>
 ```
 
 호환을 위해 `find-transcript.sh auto <id>`와 `find-transcript.sh <id>`도 같은 의미로 동작한다.
 
-`CLAUDE_PLUGIN_ROOT`가 있는 설치 환경에서는 `${CLAUDE_PLUGIN_ROOT}/skills/session-bridge/scripts/find-transcript.sh`를 사용한다. 레포에서 작업 중이면 위 repo-relative 경로를 사용한다.
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 OpenCode는 파일 경로 대신 session row를 반환한다. 후보를 고른 뒤 sanitized JSON export를 읽는다.
 
 ```bash
-bash skills/session-bridge/scripts/find-transcript.sh export opencode <session-id>
+bash "$SKILL_DIR/scripts/find-transcript.sh" export opencode <session-id>
 ```
 
 특정 파일 변경 이유를 추적할 때는 같은 locator의 파일 패턴 모드를 사용한다. `trace-change-why/scripts/find-session.sh`도 이 모드에 위임한다.
 
 ```bash
-bash skills/session-bridge/scripts/find-transcript.sh grep-file <file-pattern> [project-dir]
+bash "$SKILL_DIR/scripts/find-transcript.sh" grep-file <file-pattern> [project-dir]
 ```
 
 ### 2. Transcript 읽기

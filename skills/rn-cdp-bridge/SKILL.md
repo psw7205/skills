@@ -76,7 +76,7 @@ node "${SKILL_DIR}/scripts/cdp-console.mjs" --port 19000 --target iPhone  # Expo
 
 스크립트가 target 탐색 → Bridgeless/Hermes 우선 선택 → WebSocket 연결 → 이벤트 스트리밍을 자동 처리한다. 연결 끊김 시 exponential backoff로 재연결.
 
-`SKILL_DIR`이 없으면 스크립트의 절대 경로를 직접 사용. Node 18+에서 동작하며, Node 22 미만에서는 `ws` 패키지가 필요하다.
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다. Node 18+에서 동작하며, Node 22 미만에서는 `ws` 패키지가 필요하다.
 
 **스크립트 없이 수동 연결:**
 

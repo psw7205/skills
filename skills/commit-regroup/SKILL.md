@@ -49,7 +49,7 @@ git rev-parse 'HEAD^{tree}'   # 같아야 함
 1. **상태 확인**: `git status --short --branch`, `git log --oneline origin/<branch>..HEAD`. tracked unstaged/staged 변경이 있으면 먼저 정리한다(untracked은 무방 — 건드리지 않는다).
 2. **버킷 설계**: 커밋을 `git show --stat`으로 훑어 논리 트랙으로 나눈다. 트랙 1개 = 최종 커밋 1개. 의도/추천을 사용자와 합의하고, 히스토리 rewrite라 실행 전 한 번 확인받는다.
 3. **파일 분류 (reset 전 dry-run)**: `git diff --name-status -M origin/<branch> HEAD`의 **모든** path를 정확히 한 버킷에 배정한다. 리네임 `R old new`는 old·new **둘 다** 같은 버킷에. first-match-wins로 구체 패턴을 광범위 패턴보다 위에 둔다. **UNCLASSIFIED 0**과 전수 커버리지를 reset 전에 확인한다 — reset 후에 누락을 발견하면 트리가 깨진다.
-4. **실행 + 검증**: `scripts/regroup.sh`에 base·분류 매핑·버킷별 커밋 메시지(순서=커밋 순서)를 넘긴다. 스크립트가 완전성·precondition을 검사하고 reset → 버킷별 add+commit → 트리 동일성 검증까지 한다.
+4. **실행 + 검증**: `bash "$SKILL_DIR/scripts/regroup.sh"`에 base·분류 매핑·버킷별 커밋 메시지(순서=커밋 순서)를 넘긴다. 스크립트가 완전성·precondition을 검사하고 reset → 버킷별 add+commit → 트리 동일성 검증까지 한다.
 5. **보고**: 새 log + 트리 PASS + 롤백 지점(`<orig-head>`)을 알린다. **push는 하지 않는다** — CI/배포 트리거라 사용자 몫이다.
 
 ## 분류기 패턴
@@ -71,7 +71,7 @@ git diff --name-status -M origin/<branch> HEAD | awk -F'\t' '
   { print $2 }' | while read -r p; do printf '%s\t%s\n' "$(classify "$p")" "$p"; done
 ```
 
-UNCLASSIFIED가 0인지 먼저 확인하고, `bucket<TAB>path` 매핑과 `bucket<TAB>subject` 메시지 파일을 `scripts/regroup.sh`로 넘긴다(사용법은 스크립트 상단 주석).
+UNCLASSIFIED가 0인지 먼저 확인하고, `bucket<TAB>path` 매핑과 `bucket<TAB>subject` 메시지 파일을 `scripts/regroup.sh`로 넘긴다(사용법은 스크립트 상단 주석). `SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 **스크립트 없이 수동**: `git rev-parse 'HEAD^{tree}'` 기록 → `git reset <base>` → 버킷별 `git add -A -- <paths>` + `git commit` → 트리 해시 재비교.
 

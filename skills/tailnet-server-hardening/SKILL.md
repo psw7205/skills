@@ -47,10 +47,12 @@ description: >
 | `scripts/check-oci.sh` | OCI Cloud Shell | 인스턴스 상태, Security List·NSG ingress, 남은 console connection, 큐에 머문 Run Command, agent 플러그인, Cloud Shell 홈 위생 |
 
 ```
-TS_HOST=<host> SSH_HOST=<alias> SITE_DOMAIN=<domain> bash check-external.sh
-ssh <alias> 'TS_HOST=<host> bash -s' < check-server.sh
-SITE_DOMAIN=<domain> bash check-oci.sh <instance-display-name>
+TS_HOST=<host> SSH_HOST=<alias> SITE_DOMAIN=<domain> bash "$SKILL_DIR/scripts/check-external.sh"
+ssh <alias> 'TS_HOST=<host> bash -s' < "$SKILL_DIR/scripts/check-server.sh"
+SITE_DOMAIN=<domain> bash check-oci.sh <instance-display-name>   # Cloud Shell에 올린 사본
 ```
+
+`SKILL_DIR`은 이 SKILL.md가 있는 디렉토리다. 셸 상태가 호출 간에 유지되지 않으므로 스크립트 절대 경로를 매번 쓴다.
 
 기대값은 환경변수로 바꾼다: `CLOSED_PORTS`·`CDN_ONLY_PORTS`·`OPEN_PORTS`(external), `UFW_ALLOWED_PORTS`·`WEB_PORTS`·`CDN_IP_URLS`·`SSH_USER`(server), `EXPECTED_TCP_PORTS`(oci). 서비스 포트를 새로 열었으면 기대값도 같이 바꿔야 FAIL이 사라진다.
 

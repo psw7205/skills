@@ -37,7 +37,7 @@ disable-model-invocation: true
 | `verify-gate` | `Stop`: `stop-verify-gate.sh claude` | `Stop`: `stop-verify-gate.sh codex` | — | `jq` |
 | `session-log` | `Stop`: `stop-session-log.sh` | — | — | `jq` |
 
-훅별 판정과 계약은 `references/guard.md`, `references/verify-gate.md`, `references/session-log.md`에 있다. 훅 로직을 고치면 `bash scripts/run-tests.sh`를 돌린다.
+훅별 판정과 계약은 `references/guard.md`, `references/verify-gate.md`, `references/session-log.md`에 있다. 훅 로직을 고치면 레포 루트에서 `bash skills/setup-machine/scripts/run-tests.sh`를 돌린다.
 
 ## 절차
 

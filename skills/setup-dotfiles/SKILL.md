@@ -30,7 +30,7 @@ disable-model-invocation: true
 | `references/gitconfig` | `~/.config/git/common.gitconfig` (`~/.gitconfig` 상단에서 `[include]`) |
 | `scripts/resume-completion/` | `${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion/` (복사) |
 
-이 `SKILL.md` 기준 상대 경로로 resolve한다(전역 설치 시 `~/.agents/skills/setup-dotfiles/`).
+경로는 `SKILL_DIR`(이 SKILL.md가 있는 디렉토리, 전역 설치 시 `~/.agents/skills/setup-dotfiles/`) 기준이다. 셸 상태가 호출 간에 유지되지 않으므로 절대 경로를 매번 쓴다.
 
 ## 설치 순서
 
@@ -46,10 +46,10 @@ disable-model-invocation: true
 `claude --resume`·`codex resume` 뒤 Tab에서 세션을 타이틀·시각·짧은 id로 고른다. `fzf-tab`이 있으면 fzf 창과 미리보기, 없으면 zsh 기본 메뉴다. 구성·데이터 소스·설정·Gotchas는 `references/resume-completion.md`.
 
 1. 전제: `zsh`, `fzf`, `jq`(Claude 미리보기), `sqlite3`(Codex). 없는 의존은 그 부분만 빈다.
-2. 복사: `mkdir -p "${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion"` 후 `cp -R "<skill>/scripts/resume-completion/." "${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion/"`. symlink가 아니라 복사다 — 스킬 경로는 설치 도구가 바꿀 수 있다. oh-my-zsh가 아니면 임의 디렉토리에 복사하고 `compinit` 앞에 `fpath=(<dir> $fpath)`, 뒤에 `source <dir>/resume-completion.plugin.zsh`를 두고 `~/.zcompdump*`를 지운다.
+2. 복사: `mkdir -p "${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion"` 후 `cp -R "$SKILL_DIR/scripts/resume-completion/." "${ZSH_CUSTOM:-$ZSH/custom}/plugins/resume-completion/"`. symlink가 아니라 복사다 — 스킬 경로는 설치 도구가 바꿀 수 있다. oh-my-zsh가 아니면 임의 디렉토리에 복사하고 `compinit` 앞에 `fpath=(<dir> $fpath)`, 뒤에 `source <dir>/resume-completion.plugin.zsh`를 두고 `~/.zcompdump*`를 지운다.
 3. `~/.zshrc`의 `plugins=(...)`에 `resume-completion`이 없으면 한 줄만 추가하고 diff를 보인다.
 4. 캐시 예열: `zsh <dir>/resume-sessions claude >/dev/null`. 건너뛰면 첫 Tab이 수 초 멈춘다.
-5. 검증: `zsh <skill>/scripts/test-resume-completion.zsh`, 새 셸에서 `claude --resume ` 뒤 Tab.
+5. 검증: `zsh "$SKILL_DIR/scripts/test-resume-completion.zsh"`, 새 셸에서 `claude --resume ` 뒤 Tab.
 
 갱신은 스킬 업데이트 뒤 2를 다시 한다(복사본이라 자동으로 따라가지 않는다). 제거는 `plugins=`에서 빼고 플러그인 디렉토리와 캐시(`${XDG_CACHE_HOME:-~/.cache}/resume-completion`)를 지운다.
 
