@@ -107,6 +107,7 @@ node "${SKILL_DIR}/scripts/snapshot-delta.mjs" --config figma-spec-sync.json
 - **스냅샷이 구조적으로 담지 않는 축** — 여기 없다고 기획에 없는 것이 아니다. 판단이 걸리면 §Figma 직접 보기. (1) 코멘트: 미결 논의가 코멘트에만 있는데 스크립트는 노드 트리만 받고 MCP에도 코멘트 도구가 없다 — REST `/comments` 수집을 스크립트에 추가하는 것이 유일한 경로다. (2) 60자 미만 메모: `SPEC_MIN_LENGTH`가 짧은 전이 지시·조각 메모를 떨어뜨린다. (3) 캔버스 낱개 목업: 프레임으로 묶이지 않은 노드는 표에도 PNG에도 없다. (4) 1000×600 미만 프레임: 템플릿·컴포넌트 크기는 렌더 대상이 아니다. (5) 중첩 섹션 라벨: depth 2 `SECTION`은 이름이 사라지고 화면만 평평하게 나열된다.
 - **같은 `images`(=state)를 가리키는 실행은 한 곳에서만.** 다른 checkout에서 같은 images로 돌리면 state만 앞서 나가고 원래 checkout의 md는 낡은 채 "변경 없음"으로 끝나 영구히 안 고쳐진다. 정기 실행(cron·launchd)을 두면 그 래퍼가 유일한 images 소유자다.
 - **스냅샷을 승인 전에 commit하는 lane**이면 `deltaBase`를 publish 지점(`main` 등)으로 준다. commit은 "확인했다"의 표시가 아니고, plan이 기록한 version만 triage 완료의 마커다.
+- **최상위가 FRAME인 파일은 `layout: frames`다.** 설명 표로 적은 기획 파일을 `sections`로 받으면 스냅샷이 비거나 표가 60자 하한에 걸려 사라진다. `frames`의 변경은 delta 헬퍼가 아니라 md `git diff`로 본다(`references/config.md` §추출 규칙).
 - **파서는 렌더 포맷에 결합돼 있다.** 두 스크립트는 한 디렉토리에서 같이 움직인다. `[검증] ⚠`가 뜨면 delta보다 파서를 먼저 본다.
 
 ## 관련

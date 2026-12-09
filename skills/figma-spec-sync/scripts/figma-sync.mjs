@@ -34,9 +34,10 @@ function fail(message) {
 const USAGE = `Usage:
   node figma-sync.mjs [--config <figma-spec-sync.json>] [--force]
   node figma-sync.mjs --file-key <key> --node-id <id> --out <md>
-                      [--images <dir>] [--file-slug <slug>] [--title <title>] [--state <json>] [--force]
+                      [--images <dir>] [--file-slug <slug>] [--title <title>] [--state <json>]
+                      [--layout sections|frames] [--spec-frames <이름 일부>] [--force]
 
-설정 파일 키: fileKey, nodeId, out, title, fileSlug, images, state (경로는 설정 파일 위치 기준).
+설정 파일 키: fileKey, nodeId, out, title, fileSlug, images, state, layout, specFrames (경로는 설정 파일 위치 기준).
 --config 없이 돌리면 ./figma-spec-sync.json → ./docs/figma-spec-sync.json 순으로 찾는다. 플래그가 설정을 덮어쓴다.
 --force 는 version이 같아도 다시 렌더한다.`;
 
@@ -83,6 +84,8 @@ function loadConfig(path) {
     out,
     images,
     state,
+    layout: raw.layout,
+    specFrames: raw.specFrames,
   };
 }
 
@@ -123,11 +126,25 @@ function parseArgs(argv) {
     else if (flag === '--file-slug') cli.fileSlug = value;
     else if (flag === '--title') cli.title = value;
     else if (flag === '--state') cli.state = value;
+    else if (flag === '--layout') cli.layout = value;
+    else if (flag === '--spec-frames') cli.specFrames = value;
     else fail(`unknown arg: ${flag}\n\n${USAGE}`);
   }
   if (!configPath) configPath = DEFAULT_CONFIG_PATHS.find((p) => existsSync(p)) ?? '';
   const fromConfig = configPath ? compact(loadConfig(configPath)) : {};
-  const opts = { title: 'Figma 기획 스냅샷', fileSlug: '', images: '', state: '', ...fromConfig, ...cli, force, configForDoc: configPath };
+  const opts = {
+    title: 'Figma 기획 스냅샷',
+    fileSlug: '',
+    images: '',
+    state: '',
+    layout: 'sections',
+    specFrames: '',
+    ...fromConfig,
+    ...cli,
+    force,
+    configForDoc: configPath,
+  };
+  if (!['sections', 'frames'].includes(opts.layout)) fail(`layout은 sections 또는 frames다: ${opts.layout}`);
   for (const required of ['fileKey', 'nodeId', 'out']) {
     if (!opts[required]) fail(`required: fileKey, nodeId, out — 설정 파일 또는 --file-key --node-id --out\n\n${USAGE}`);
   }
@@ -190,7 +207,7 @@ function flatten(root) {
 // 줄 안의 연속 공백만 접고, 빈 줄은 문단 구분으로 하나까지 남긴다.
 function normalizeText(raw) {
   return raw
-    .replace(/\r\n?/g, '\n')
+    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
     .split('\n')
     .map((line) => line.replace(/[ \t]+/g, ' ').trim())
     .join('\n')
@@ -221,6 +238,91 @@ function groupBySection(nodes) {
   }
   return groups;
 }
+
+// layout: frames — 최상위가 SECTION이 아니라 FRAME이고, 기획이 짧은 글로 채운 설명 표(auto layout의
+// 줄 × 칸)로 적힌 파일용. 루트 바로 아래 FRAME·SECTION이 묶음이고, 묶음 안의 글을 읽는 순서대로 모두 남긴다.
+// 60자 하한을 두지 않는 이유: 표의 칸 하나하나가 짧아 하한을 두면 표가 통째로 사라진다.
+const box = (node) => node.absoluteBoundingBox ?? { x: 0, y: 0, width: 0, height: 0 };
+const isScreenFrame = (node) =>
+  node.type === 'FRAME' && box(node).width >= SCREEN_MIN_WIDTH && box(node).height >= SCREEN_MIN_HEIGHT;
+const visibleChildren = (node) => (node.children ?? []).filter((child) => child.visible !== false);
+// auto layout이 아닌 부모는 레이어 순서가 화면 순서와 다르다. 위에서 아래, 왼쪽에서 오른쪽으로 읽는다.
+function readingOrder(node) {
+  const children = visibleChildren(node);
+  if (node.layoutMode && node.layoutMode !== 'NONE') return children;
+  return [...children].sort((a, b) => box(a).y - box(b).y || box(a).x - box(b).x);
+}
+
+function hasScreenBelow(node) {
+  return visibleChildren(node).some((child) => isScreenFrame(child) || hasScreenBelow(child));
+}
+
+function hasNamedBelow(node, part) {
+  return visibleChildren(node).some((child) => child.name?.includes(part) || hasNamedBelow(child, part));
+}
+
+function textsUnder(node) {
+  if (node.type === 'TEXT') return [normalizeText(node.characters ?? '')];
+  return readingOrder(node).flatMap(textsUnder);
+}
+
+// 세로 auto layout 안에 가로 auto layout 줄이 둘 이상이고, 줄마다 칸이 둘 이상이면 표다.
+function tableRows(node) {
+  if (node.layoutMode !== 'VERTICAL') return null;
+  const rows = visibleChildren(node);
+  if (rows.length < 2) return null;
+  if (!rows.every((row) => row.layoutMode === 'HORIZONTAL' && visibleChildren(row).length >= 2)) return null;
+  return rows.map((row) => visibleChildren(row).map((cell) => textsUnder(cell).filter(Boolean).join('\n')));
+}
+
+// 화면 목업의 글은 화면 PNG가 담으므로 md에 싣지 않는다. 목업은 1000×600 이상 프레임 중
+// specFrames(설명 표 프레임 이름 일부)가 있으면 그 표를 품지 않은 것, 없으면 안에 다른 화면 프레임이 없는 것이다.
+// 목업 안쪽에도 1000×600 이상 영역이 있어 후자만으로는 사이드바·머리글 글이 새므로 설명 표가 있는 파일은 전자로 가른다.
+function groupByFrames(root, opts) {
+  const groups = [];
+  for (const top of readingOrder(root)) {
+    if (top.type !== 'FRAME' && top.type !== 'SECTION') continue;
+    const group = { section: { id: top.id, name: top.name }, screens: [], blocks: [] };
+    const collectScreens = (node) => {
+      for (const child of visibleChildren(node)) {
+        if (isScreenFrame(child)) group.screens.push({ id: child.id, name: child.name, ...size(child) });
+        else collectScreens(child);
+      }
+    };
+    collectScreens(top);
+    // 화면 프레임이 없는 묶음(플로우 도식·정책 글)은 묶음 자체를 한 장으로 받는다.
+    if (group.screens.length === 0) group.screens.push({ id: top.id, name: top.name, ...size(top) });
+
+    const walk = (node, level, ctx) => {
+      const spec = ctx.spec || Boolean(opts.specFrames && node.name?.includes(opts.specFrames));
+      const mock =
+        ctx.mock ||
+        (isScreenFrame(node) && (opts.specFrames ? !hasNamedBelow(node, opts.specFrames) : !hasScreenBelow(node)));
+      const keep = !mock || spec;
+      if (node.type === 'TEXT') {
+        const text = normalizeText(node.characters ?? '');
+        // 2자 이하는 번호 배지·도트 라벨이다. 표의 번호 칸은 아래 표 경로가 담는다.
+        if (keep && text.length > 2 && group.blocks.at(-1)?.text !== text) group.blocks.push({ kind: 'text', text });
+        return;
+      }
+      const rows = keep ? tableRows(node) : null;
+      if (rows) {
+        group.blocks.push({ kind: 'table', rows, id: node.id });
+        return;
+      }
+      const start = group.blocks.length;
+      const headed = level <= 2 && node.type !== 'INSTANCE' && isNamed(node);
+      if (headed) group.blocks.push({ kind: 'heading', level, text: node.name, id: node.id });
+      for (const child of readingOrder(node)) walk(child, level + 1, { spec, mock });
+      if (headed && group.blocks.length === start + 1) group.blocks.pop();
+    };
+    for (const child of readingOrder(top)) walk(child, 1, { spec: false, mock: false });
+    groups.push(group);
+  }
+  return groups;
+}
+
+const size = (node) => ({ width: box(node).width, height: box(node).height });
 
 function nodeLink({ fileKey, fileSlug }, id) {
   const path = fileSlug ? `${fileKey}/${fileSlug}` : fileKey;
@@ -254,7 +356,9 @@ function regenerateCommand(opts) {
 }
 
 function render(groups, opts) {
-  const total = groups.reduce((n, g) => n + g.specs.length, 0);
+  const total = groups.reduce((n, g) => n + (g.specs?.length ?? 0), 0);
+  const tables = groups.reduce((n, g) => n + (g.blocks?.filter((b) => b.kind === 'table').length ?? 0), 0);
+  const texts = groups.reduce((n, g) => n + (g.blocks?.filter((b) => b.kind === 'text').length ?? 0), 0);
   const out = [
     `# ${opts.title}`,
     '',
@@ -275,9 +379,16 @@ function render(groups, opts) {
     '',
     `Figma file version: \`${opts.version}\` (최종 수정 ${opts.lastModified})`,
     '',
-    `추출 결과: 섹션 ${groups.length}개, 기획 설명 ${total}건.`,
+    opts.layout === 'frames'
+      ? `추출 결과: 프레임 ${groups.length}개, 표 ${tables}개, 글 ${texts}건.`
+      : `추출 결과: 섹션 ${groups.length}개, 기획 설명 ${total}건.`,
     '',
   ];
+
+  if (opts.layout === 'frames') {
+    for (const group of groups) renderFrameGroup(out, group, opts);
+    return out.join('\n');
+  }
 
   for (const group of groups) {
     const name = group.section.name;
@@ -311,6 +422,34 @@ function render(groups, opts) {
     }
   }
   return out.join('\n');
+}
+
+const cell = (text) => text.replace(/\|/g, '\\|').replace(/\n/g, '<br>');
+
+function renderFrameGroup(out, group, opts) {
+  out.push(`## ${group.section.name}`, '', `[프레임 열기](${nodeLink(opts, group.section.id)})`, '');
+  const named = group.screens.filter((s) => isNamed(s) && s.id !== group.section.id);
+  if (named.length > 0) {
+    out.push('| 화면 | 크기 | Figma |', '|---|---|---|');
+    for (const s of named) {
+      out.push(`| ${s.name} | ${Math.round(s.width)}×${Math.round(s.height)} | [열기](${nodeLink(opts, s.id)}) |`);
+    }
+    out.push('');
+  }
+  for (const block of group.blocks) {
+    if (block.kind === 'heading') {
+      out.push(`${'#'.repeat(block.level + 2)} ${block.text}`, '');
+    } else if (block.kind === 'table') {
+      const width = Math.max(...block.rows.map((row) => row.length));
+      const pad = (row) => [...row, ...Array(width - row.length).fill('')];
+      const [head, ...body] = block.rows;
+      out.push(`| ${pad(head).map(cell).join(' | ')} |`, `|${'---|'.repeat(width)}`);
+      for (const row of body) out.push(`| ${pad(row).map(cell).join(' | ')} |`);
+      out.push('');
+    } else {
+      out.push(block.text, '');
+    }
+  }
 }
 
 function screenFileName(index, name) {
@@ -471,12 +610,19 @@ const tree = await figmaGet(`/files/${opts.fileKey}/nodes?ids=${encodeURICompone
 const root = tree.nodes?.[opts.nodeId]?.document;
 if (!root) fail(`node ${opts.nodeId} 가 응답에 없다. node-id를 확인한다.`);
 
-const groups = groupBySection(flatten(root));
+const groups = opts.layout === 'frames' ? groupByFrames(root, opts) : groupBySection(flatten(root));
 mkdirSync(dirname(opts.out), { recursive: true });
 writeFileSync(opts.out, render(groups, opts));
 const screens = groups.reduce((n, g) => n + g.screens.length, 0);
-const specs = groups.reduce((n, g) => n + g.specs.length, 0);
-console.log(`${opts.out}: 섹션 ${groups.length}개 · 화면 ${screens}개 · 기획 설명 ${specs}건`);
+if (opts.layout === 'frames') {
+  const blocks = groups.flatMap((g) => g.blocks);
+  const tables = blocks.filter((b) => b.kind === 'table').length;
+  const texts = blocks.filter((b) => b.kind === 'text').length;
+  console.log(`${opts.out}: 프레임 ${groups.length}개 · 화면 ${screens}개 · 표 ${tables}개 · 글 ${texts}건`);
+} else {
+  const specs = groups.reduce((n, g) => n + g.specs.length, 0);
+  console.log(`${opts.out}: 섹션 ${groups.length}개 · 화면 ${screens}개 · 기획 설명 ${specs}건`);
+}
 
 let incomplete = false;
 if (opts.images) {
