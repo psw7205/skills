@@ -9,30 +9,28 @@
 기법 선택의 기본 원칙: **단순한 것부터 시도하고, 필요할 때만 다음 단계로.**
 
 ```
-zero-shot → few-shot → CoT → self-consistency → prompt chaining
+명확한 목표·이유·완료 기준(zero-shot) → effort/모델 조정 → few-shot / structured output → 태스크 분해(chaining)
 ```
 
-- 단순 태스크에 과도한 기법을 적용하면 오히려 성능이 떨어진다
-- 전문 지식이 불필요한 태스크에서 Few-shot CoT가 Zero-shot보다 나쁜 사례가 보고됨
+- 단순 태스크에 과도한 기법을 적용하면 비용이 늘고 성능이 떨어진다
 - zero-shot으로 충분하면 zero-shot으로 둔다
-- **Reasoning 모델**(o1, o3 등)에서는 수동 CoT("step by step" 등)를 제거한다 — 모델 자체가 reasoning을 수행하므로 오히려 방해. simple & direct하게 지시
+- **내장 thinking·adaptive thinking 모델**에서는 수동 CoT(`step by step`, `<scratchpad>`/`<brainstorm>`)와 범용 자기검증 의례(`double-check`)를 제거한다 — 모델이 내장 추론과 자체 확인을 수행하며, 깊이는 `effort` 파라미터로 제어한다
 
 ## 2. 입력 특성 → 기법 매핑
 
 | 입력 특성 | 1차 기법 | 보조 기법 |
 |----------|---------|----------|
-| 단순 지시, 명확한 작업 | Zero-shot | — |
-| 분류/판단 + 출력 형식 중요 | Few-shot | label 균형 + random order |
-| 복잡한 추론 (수학, 논리) | CoT | Self-Consistency |
-| 여러 단계의 변환/처리 | Prompt Chaining | 각 chain에 fallback |
-| 사실 기반, hallucination 우려 | 출처/근거 요구 + fallback | Self-verification |
-| 도구/외부 정보 활용 | ReAct | — |
-| 탐색적 문제 해결 | ToT | — |
-| 정밀 연산 (수학, 날짜) | PAL | — |
+| 단순 지시, 명확한 작업 | Zero-shot (목표·이유·완료 기준) | — |
+| 분류/판단 + 출력 형식 중요 | Structured output / Few-shot | 다양한 예시 + label 균형 |
+| 복잡한 추론 (수학, 논리) | 내장 thinking + `effort` 조정 | 구형 비추론 모델만 CoT |
+| 여러 단계의 변환/처리 | Prompt Chaining (순서가 중요할 때) | 각 chain에 fallback |
+| 사실 기반, hallucination 우려 | 출처/근거 요구 + fallback | 외부 결정적 검증(테스트·조회) |
+| 도구/외부 정보 활용 | 일반 도구 + 명확한 도구 계약 | (구형 모델: ReAct) |
+| 정밀 연산 (수학, 날짜) | 코드 실행 / PAL | — |
 | 구조/패턴이 핵심 | Meta Prompting | — |
-| 반복 개선이 필요한 생성 | Iterative Refinement | — |
-| 평가/비교 | LLM-as-Judge | — |
-| 톤/전문성 수준 제어 | Role Prompting | — |
+| 반복 개선이 필요한 생성 | Iterative Refinement (완료 기준 명시) | — |
+| 평가/비교 | LLM-as-Judge (명확한 기준표) | — |
+| 톤/전문성 수준 제어 | 청중·목적 명시 (또는 짧은 Role) | — |
 
 ## 3. 기법별 패턴
 
@@ -56,15 +54,12 @@ zero-shot이 기대 품질에 미달할 때 다음 단계.
 - 같은 label끼리 연속 배치하지 말 것 — random order 권장
 - Format 일관성이 label 정확성보다 더 중요할 수 있다
 
-### CoT (Chain-of-Thought)
+### CoT (Chain-of-Thought) — 비추론 모델 전용
 
-중간 reasoning steps를 포함하여 복잡한 추론의 정확도를 높인다.
+중간 reasoning steps를 출력에 포함해 추론 정확도를 높인다. **내장 thinking / adaptive thinking 모델에서는 쓰지 않는다** (이중 추론 비용 또는 거절 위험).
 
-**적용**: 수학, 논리, commonsense reasoning 등 multi-step 추론이 필요할 때.
-**패턴**:
-- Few-shot CoT: exemplar에 reasoning steps를 포함
-- Zero-shot CoT: "Let's work this out in a step by step way to be sure we have the right answer" 추가 (APE 발견 — 기본 "Let's think step by step"보다 우수)
-**주의**: 1-shot만으로도 효과적. CoT demonstration의 다양성이 중요.
+**적용**: 내장 thinking이 없는 모델에서 multi-step 추론이 필요할 때.
+**패턴**: Few-shot exemplar에 짧은 reasoning steps 포함.
 
 ### Self-Consistency
 
@@ -144,12 +139,12 @@ Reasoning을 자연어 대신 코드로 생성하여 런타임에서 실행한�
 **패턴**: 생성 → 구체적 피드백 → 재생성. "위 결과에서 [구체적 문제]를 수정해" 형태로 반복.
 **주의**: 피드백은 구체적이어야 한다 — "더 좋게"보다 "톤을 더 격식 있게, 예시를 2개 추가해".
 
-### Self-verification
+### 완료 기준 기반 검증 (구 Self-verification 대체)
 
-모델에게 자기 출력을 source와 대조하게 하는 2단계 패턴.
+범용 "다시 확인해라(double-check)" 지시는 프론티어 모델에서 비용만 늘리고 정확도 이득이 없다. 검증은 **완료된 결과물에 대해 구체적 기준이나 결정적 도구(테스트·스키마·원본 대조)**로 수행하고, 실패 시 구체적 오류를 되돌려 재시도 횟수를 제한한다.
 
-**적용**: 사실 기반 답변에서 hallucination을 줄이고 싶을 때.
-**패턴**: (1) 답변 생성 → (2) "위 답변의 각 주장이 제공된 facts에 정확히 포함되어 있는지 검증해. 포함되지 않은 정보를 보고해."
+**적용**: 사실 일치·계약 준수가 중요한 최종 산출물.
+**패턴**: 구체적 완료 기준 + 결정적 검증(또는 출처 대조) → 실패 항목만 피드백.
 
 ### Role Prompting
 

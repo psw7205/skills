@@ -30,34 +30,37 @@ description: >
 입력을 보고 세 가지를 판단한다:
 
 **구조가 약한가?**
-4요소(Instruction, Context, Input Data, Output Indicator) 중 빠진 것이 있거나, delimiter로 영역이 분리되어 있지 않거나, 출력 형식이 지정되어 있지 않다면 → `references/structure.md` 참조.
+목표·이유·완료 기준이 불명확하거나, 입력 데이터와 지시가 구분되어 있지 않거나, 출력 형식이 지정되어 있지 않다면 → `references/structure.md` 참조.
+
+**과잉 구조(구모델 패치)가 남아 있는가?**
+범용 자기검증 의례("완료 전 다시 확인"), 순서가 무관한 고정 단계, 강조 booster(`CRITICAL`/`MUST` 남발), 수동 추론 스캐폴드(`step by step`, `<brainstorm>`), 수치 길이 캡, 고정 역할 sub-agent 강제가 보이면 추가가 아니라 **걷어내기**를 처방한다.
 
 **기법이 필요한가?**
-복잡한 reasoning, 분류, 다단계 처리, 사실 기반 답변 등 단순 지시로 부족한 태스크라면 → `references/techniques.md` 참조.
+복잡한 분류, 다단계 변환, 외부 검증, 구조화 출력 등 단순 지시로 부족한 태스크라면 → `references/techniques.md` 참조.
 
 **표현이 약한가?**
-부정형 지시, 모호한 수량, 불필요한 중복, 핵심 지시 미강조 등이 보이면 구조/기법 처방 과정에서 함께 교정한다.
+이유 없는 금지 나열, 불필요한 중복·반복, 모호한 완료 기준이 보이면 구조/기법 처방 과정에서 함께 교정한다.
 
-세 가지 모두 괜찮으면 체크리스트 검증만 돌리고 "이미 잘 짜여 있다"고 답한다. 과도하게 손대지 않는다.
+네 가지 모두 괜찮으면 체크리스트 검증만 돌리고 "이미 잘 짜여 있다"고 답한다. 과도하게 손대지 않는다.
 
 ## Strategy Escalation
 
-기법은 단순한 것부터. 과도한 기법은 오히려 해롭다.
+기법은 단순한 것부터. 과도한 구조와 기법은 프론티어 모델의 비용을 늘리고 품질을 오히려 떨어뜨린다.
 
 ```
-zero-shot → few-shot → CoT → self-consistency → prompt chaining
+명확한 목표·이유·완료 기준(zero-shot) → effort/모델 조정 → few-shot / structured output → 태스크 분해(chaining)
 ```
 
-zero-shot으로 충분하면 zero-shot으로 둔다. 모든 프롬프트에 기법을 쑤셔넣지 않는다.
+zero-shot으로 충분하면 zero-shot으로 둔다. 추론이 얕으면 프롬프트에 지시나 booster를 덧붙이기 전에 `effort`를 먼저 올린다.
 
-## Reasoning 모델 분기
+## Adaptive Thinking·추론 모델 기준
 
-대상이 reasoning 모델(o1, o3 등)이면:
-- 수동 CoT("step by step" 등)를 **제거** — 모델 자체 reasoning을 방해
-- Instruction은 simple & direct하게, high-level 지시와 제약만
-- 출력 구조는 XML 기본 권장
+내장 thinking과 `effort` 파라미터를 지원하는 현재 프론티어 모델(Claude 5 계열, GPT-5/o-시리즈, Gemini 추론 모델 등)에서는:
+- 수동 CoT(`think step by step`, `<scratchpad>`/`<brainstorm>` 태그)와 추론 출력 강제("사고 과정을 적어라")를 **제거** — 내장 thinking과 중복되거나 거절(`reasoning_extraction`)을 유발할 수 있음
+- 깊이 제어("think harder", "don't overthink")와 대문자 booster(`CRITICAL`/`MUST`/`IMPORTANT` 남발) 대신 **`effort` 설정**으로 조절
+- 절차 대신 목표·이유·완료 기준을 평이한 어조로 명시하고, 순서나 안전이 실제로 중요한 작업만 단계로 고정
 
-사용자가 대상 모델을 명시하거나 문맥에서 명확할 때만 적용한다.
+수동 CoT가 필요한 구형 비추론 모델을 명시적으로 지정한 경우에만 예외로 둔다.
 
 ## 출력
 
@@ -70,4 +73,4 @@ zero-shot으로 충분하면 zero-shot으로 둔다. 모든 프롬프트에 기�
 - **과잉 교정**: 이미 잘 짜인 프롬프트를 불필요하게 뜯어고치지 말 것. 진단에서 문제가 없으면 "잘 짜여 있다"고 답하는 게 맞다.
 - **생성 시 모호한 목적**: "프롬프트 만들어줘"만 있고 구체적 목적이 없으면, 프롬프트를 만들기 전에 용도/대상/제약을 확인한다.
 - **환경 차이**: Claude Code용 프롬프트(tool 사용 가능)와 웹 프롬프트(텍스트만)는 제약이 다르다. 대상 환경을 고려한다.
-- **기법 과적용**: "CoT를 넣으면 항상 좋다"는 착각. 단순 분류에 CoT를 넣으면 오히려 느리고 불안정해진다.
+- **기법·구조 과적용**: 추론 스캐폴드(`step by step`), 범용 재검증 의례(`double-check`), booster(`CRITICAL`/`MUST`)를 기본값처럼 넣으면 프론티어 모델에서 비용만 늘고 경직된다. 실제 실패가 재현되는 제약만 남긴다.

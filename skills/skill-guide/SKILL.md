@@ -93,6 +93,7 @@ description: > # 필수. 1-1024자, < > 금지
 - **Gotchas 섹션** — 실제 실패/엣지케이스에서 빌드업. 스킬에서 가장 가치 높은 콘텐츠. 겪은 실패가 아직 없으면 지어내지 말고, 실사용에서 틀린 뒤에 한 줄씩 추가한다.
 - **Don't State the Obvious** — Claude가 이미 아는 것(일반적 코딩 패턴, 프레임워크 기본)은 쓰지 말 것. Claude가 잘 못하는 부분만 집중.
 - **Avoid Railroading** — 모든 단계를 과도하게 지정하면 엣지케이스에서 유연성이 떨어진다. 핵심 제약만 명시하고 판단 여지를 남길 것.
+- **Unhobbling** — 범용 자기검증 의례("완료 전 다시 확인"), 대문자 booster(`MUST`/`CRITICAL` 남발), 고정 역할 sub-agent 의무 fan-out을 넣지 않는다. 완료 기준과 실제 실패 조건만 명시한다.
 
 ### 4. 크기 관리 (Progressive Disclosure)
 
@@ -156,7 +157,7 @@ description: > # 필수. 1-1024자, < > 금지
 
 반복 수행하는 스킬에는 명시적 종료 조건이 필수. 없으면 무한 루프에 빠지거나 사용자가 수동으로 중단해야 한다.
 
-- **정량적 기준** 권장 — self-feedback-loop: "material finding 없는 리뷰가 2회 연속이면 종료"
+- **명확한 기준** 권장 — self-feedback-loop: "material finding 0개 + 최종 검증 통과 시 종료"
 - 트리거 조건과 쌍으로 — session-history: "이 조건에서 트리거하고, 이 조건에서는 트리거하지 말 것"
 - 최대 반복 횟수 상한도 고려 — 무한 루프 안전장치
 

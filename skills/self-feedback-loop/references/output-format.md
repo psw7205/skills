@@ -40,7 +40,7 @@ def5678 fix(worker): align async contract between caller and worker
 ````markdown
 ## Final Review
 
-Material findings: **none** (연속 2회 clean)
+Material findings: **none**
 
 ## Full Verification
 
@@ -75,5 +75,5 @@ Findings: **none**
 
 Checked: diff (N files), tests (N passing), docs (aligned), plan status (all checked items verified)
 
-→ 종료 조건 충족 여부: {예/아니오 + 사유}
+→ material finding 없음, 최종 검증으로 이동
 ```
