@@ -44,7 +44,7 @@ Claude Code, Codex CLI, OpenCode, Antigravity 등 여러 코딩 에이전트에�
 
 | 스킬 | 설명 | 트리거 예시 |
 |------|------|------------|
-| `setup-machine` | (수동) 머신 셋업·싱크·업데이트 반영 진입점. dotfiles·herdr 위임 + Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline, 셸 가드·Artifact 가드, verify-gate, 세션 로그)을 `sync.py`로 check→apply, 위치 보존 handler 마이그레이션, 머신별 끄기 기록 | "새 머신 셋업", "싱크 맞춰줘", "스킬 업데이트 반영해줘", "verify gate 꺼줘", "아티팩트 막아줘" |
+| `setup-machine` | (수동) 머신 셋업·싱크·업데이트 반영 진입점. dotfiles·herdr 위임 + Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline, 셸 가드·Artifact 가드, 세션 로그)을 `sync.py`로 check→apply, 위치 보존 handler 마이그레이션, 머신별 끄기 기록 | "새 머신 셋업", "싱크 맞춰줘", "스킬 업데이트 반영해줘", "세션 로그 꺼줘", "아티팩트 막아줘" |
 | `setup-dotfiles` | (수동) 셸·git/delta·brew·mise 기준선 설치·대조 (번들 zshenv/zprofile/zshrc/gitconfig/Brewfile/mise, 머신 고유 값은 `.local`·`[include]` 분리) + `claude --resume`·`codex resume` Tab 세션 picker(resume-completion) 설치·갱신 | "dotfiles 설치", "Brewfile 적용", "dotfiles 대조", "resume 자동완성 설치" |
 | `tmux` | tmux를 통한 외부 프로세스 상호작용 (SSH, dev 서버, 에이전트, 빌드) | "서버 확인해줘", "dev 서버 로그 봐줘", "다른 터미널에서 실행" |
 | `cmux-help` | cmux CLI 가이드 (모델·함정 정적, 커맨드 카탈로그는 `cmux --help`/`cmux docs`로 위임) | "cmux 사용법", "cmux 설정", "cmux 브라우저", "cmux sidebar" |

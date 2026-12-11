@@ -3,7 +3,7 @@ name: setup-machine
 description: >
   머신의 에이전트 환경을 한 요청으로 맞춘다. 새 머신 셋업, 머신 간 싱크, 스킬 업데이트 반영을 같은 절차로 처리한다.
   dotfiles와 herdr는 하위 스킬에 위임하고, Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline,
-  셸 가드, Artifact 가드, verify-gate, 세션 로그)은 sync 스크립트로 check → apply한다.
+  셸 가드, Artifact 가드, 세션 로그)은 sync 스크립트로 check → apply한다.
 disable-model-invocation: true
 ---
 
@@ -28,10 +28,9 @@ disable-model-invocation: true
 | `statusline` | `statusline-command.sh` + `statusLine` | — | — | `jq`, 대화형 머신 |
 | `shell-guard` | `PreToolUse` Bash: `guard-commands.py`, `rg-replace-flag-fix.py` | `PreToolUse` `Bash\|exec`: `guard-commands-codex.py` | — | `python3` |
 | `artifact-guard` | `PreToolUse` Artifact: `guard-artifact.py` | — | — | `python3` |
-| `verify-gate` | `Stop`: `stop-verify-gate.sh claude` | `Stop`: `stop-verify-gate.sh codex` | — | `jq` |
 | `session-log` | `Stop`: `stop-session-log.sh` | — | — | `jq` |
 
-훅별 판정과 계약은 `references/guard.md`, `references/verify-gate.md`, `references/session-log.md`에 있다. 훅 로직을 고치면 레포 루트에서 `bash skills/setup-machine/scripts/run-tests.sh`를 돌린다.
+훅별 판정과 계약은 `references/guard.md`, `references/session-log.md`에 있다. 훅 로직을 고치면 레포 루트에서 `bash skills/setup-machine/scripts/run-tests.sh`를 돌린다. 은퇴한 훅(`stop-verify-gate.sh`)이 남아 있으면 전체 `sync.py apply`가 자동으로 등록을 해제한다.
 
 ## 절차
 
@@ -55,8 +54,8 @@ disable-model-invocation: true
 
 | 요청 | 실행 |
 |------|------|
-| "verify gate 설치", "아티팩트 막아줘", "statusline 설치" | `apply --only <id>` (꺼둔 것도 다시 켠다) |
-| "verify gate 꺼줘", "세션 로그 제거", "훅 제거" | `remove --only <id>` (이 머신의 `disabled`에 `<id>:<agent>`로 기록되어 싱크가 되살리지 않는다) |
+| "아티팩트 막아줘", "statusline 설치", "세션 로그 켜줘" | `apply --only <id>` (꺼둔 것도 다시 켠다) |
+| "세션 로그 제거", "훅 제거" | `remove --only <id>` (이 머신의 `disabled`에 `<id>:<agent>`로 기록되어 싱크가 되살리지 않는다) |
 | "Codex만" | `--agent codex` |
 
 ## sync.py

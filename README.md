@@ -76,7 +76,7 @@ Categories below are human-facing navigation metadata matching `.claude-plugin/m
 
 | Skill | Description | Example Triggers |
 |------|-------------|------------------|
-| `setup-machine` | `(manual)` Entry point for workstation agent setup and drift convergence (`sync.py check`/`apply`/`remove`) across Claude Code, Codex, and Antigravity (global rules, output style, statusline, shell/artifact guards, verify-gate, session log) | `"/setup-machine"`, `"새 머신 셋업"`, `"싱크 맞춰줘"` |
+| `setup-machine` | `(manual)` Entry point for workstation agent setup and drift convergence (`sync.py check`/`apply`/`remove`) across Claude Code, Codex, and Antigravity (global rules, output style, statusline, shell/artifact guards, session log) | `"/setup-machine"`, `"새 머신 셋업"`, `"싱크 맞춰줘"` |
 | `setup-dotfiles` | `(manual)` Installs and reconciles shell, git/delta, Homebrew, and `mise` baselines with `.local`/`[include]` overrides plus Tab session completion for `claude --resume` and `codex resume` | `"/setup-dotfiles"`, `"dotfiles 설치"`, `"Brewfile 적용"` |
 | `tmux` | Interacts with processes outside the agent shell via `tmux` (`send-keys`, `capture-pane`) for SSH hosts, dev servers, builds, and peer agents | `"check dev server logs"`, `"run in another terminal"`, `"서버 확인해줘"` |
 | `cmux-help` | Practical guide to the `cmux` CLI covering mental models and pitfalls while delegating live command catalogs to `cmux --help` | `"cmux help"`, `"cmux sidebar"`, `"cmux 사용법"` |

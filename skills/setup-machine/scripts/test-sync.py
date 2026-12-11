@@ -364,7 +364,7 @@ class Requirements(unittest.TestCase):
             e.cleanup()
 
 
-HANDLERS = "shell-guard,artifact-guard,verify-gate,session-log"
+HANDLERS = "shell-guard,artifact-guard,session-log"
 S = SCRIPTS
 
 
@@ -411,27 +411,24 @@ class Handlers(unittest.TestCase):
             (1, 0, "Artifact", "python3 %s/guard-artifact.py" % S),
         ])
         self.assertEqual([c[3] for c in cmds(s, "Stop")],
-                         ["bash %s/stop-verify-gate.sh claude" % S, "bash %s/stop-session-log.sh" % S])
+                         ["bash %s/stop-session-log.sh" % S])
         artifact = s["hooks"]["PreToolUse"][1]["hooks"][0]
         self.assertEqual((artifact["timeout"], artifact["onFailure"]), (10, "block"))
         h = self.e.load(self.e.hooks_json)
         self.assertEqual(cmds(h, "PreToolUse"), [(0, 0, "Bash|exec", "python3 %s/guard-commands-codex.py" % S)])
         guard = h["hooks"]["PreToolUse"][0]["hooks"][0]
         self.assertEqual((guard["async"], guard["timeoutSec"]), (False, 5))
-        self.assertEqual(cmds(h, "Stop"), [(0, 0, None, "bash %s/stop-verify-gate.sh codex" % S)])
+        self.assertEqual(cmds(h, "Stop"), [])
 
     def test_wsl_layout_migrates_paths(self):
         self.e.write_json(self.e.settings, wsl_settings(self.e.home))
         code, out, _ = self.e.run("check", "--only", HANDLERS)
-        self.assertEqual(self.e.status(out, "verify-gate"), "stale")
+        self.assertEqual(self.e.status(out, "session-log"), "stale")
         self.assertEqual(self.e.status(out, "shell-guard"), "missing")
         self.e.run("apply", "--only", HANDLERS)
         s = self.e.load(self.e.settings)
         self.assertEqual(cmds(s, "SessionStart"), [(0, 0, "^(startup|resume)$", "bash '/x/herdr-agent-state.sh' session")])
-        self.assertEqual(cmds(s, "Stop"), [
-            (0, 0, None, "bash %s/stop-session-log.sh" % S),
-            (1, 0, None, "bash %s/stop-verify-gate.sh claude" % S),
-        ])
+        self.assertEqual(cmds(s, "Stop")[0], (0, 0, None, "bash %s/stop-session-log.sh" % S))
         self.assertEqual(cmds(s, "PreToolUse"), [
             (0, 0, "Artifact", "python3 %s/guard-artifact.py" % S),
             (1, 0, "Bash", "python3 %s/guard-commands.py" % S),
@@ -439,6 +436,23 @@ class Handlers(unittest.TestCase):
         ])
         code, out, _ = self.e.run("check", "--only", HANDLERS, "--agent", "claude")
         self.assertEqual(code, 0)
+
+    def test_retired_verify_gate_cleaned_on_full_apply(self):
+        self.e.write_json(self.e.settings, wsl_settings(self.e.home))
+        self.e.write_json(self.e.hooks_json, {"hooks": {
+            "Stop": [{"hooks": [{"type": "command", "command": "bash /old/verify-gate/scripts/stop-verify-gate.sh codex", "timeout": 5}]}],
+        }})
+        profile_path = os.path.join(self.e.home, ".agents", "setup-machine", "profile.json")
+        self.e.write_json(profile_path, {"interactive": True, "disabled": ["verify-gate:claude", "verify-gate:codex"]})
+        code, out, _ = self.e.run("check")
+        self.assertEqual(self.e.status(out, "retired-hooks", "claude"), "stale")
+        self.assertEqual(self.e.status(out, "retired-hooks", "codex"), "stale")
+        self.e.run("apply")
+        s = self.e.load(self.e.settings)
+        self.assertEqual(cmds(s, "Stop"), [(0, 0, None, "bash %s/stop-session-log.sh" % S)])
+        self.assertEqual(cmds(self.e.load(self.e.hooks_json), "Stop"), [])
+        profile = self.e.load(profile_path)
+        self.assertEqual(profile["disabled"], [])
 
     def test_mac_layout_paths_rewritten_in_place(self):
         old = os.path.join(self.e.home, ".claude", "skills", "setup-hooks", "scripts")
@@ -469,45 +483,43 @@ class Handlers(unittest.TestCase):
     def test_unrelated_codex_handler_position_kept(self):
         self.e.write_json(self.e.hooks_json, {"hooks": {
             "SessionStart": [{"hooks": [{"type": "command", "command": "bash '/x/herdr-agent-state.sh' session"}]}],
-            "Stop": [{"hooks": [{"type": "command",
-                                 "command": "bash /old/verify-gate/scripts/stop-verify-gate.sh codex", "timeout": 5}]}],
+            "PreToolUse": [{"matcher": "Bash|exec", "hooks": [
+                {"type": "command", "command": "python3 /old/setup-hooks/scripts/guard-commands-codex.py", "timeoutSec": 5}]}],
         }})
-        self.e.run("apply", "--only", "shell-guard,verify-gate", "--agent", "codex")
+        self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
         h = self.e.load(self.e.hooks_json)
         self.assertEqual(cmds(h, "SessionStart"), [(0, 0, None, "bash '/x/herdr-agent-state.sh' session")])
-        self.assertEqual(cmds(h, "Stop"), [(0, 0, None, "bash %s/stop-verify-gate.sh codex" % S)])
+        self.assertEqual(cmds(h, "PreToolUse"), [(0, 0, "Bash|exec", "python3 %s/guard-commands-codex.py" % S)])
 
     def test_codex_feature_enabled_on_apply(self):
         self.e.set_feature(False)
-        code, out, _ = self.e.run("apply", "--only", "verify-gate", "--agent", "codex")
+        code, out, _ = self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
         self.assertEqual(read(os.path.join(self.e.bin, "codex-hooks-feature")).strip(), "true")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "needs-review")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "needs-review")
         self.assertEqual(code, 1)
 
     def test_codex_feature_enable_fails_blocks(self):
         self.e.cleanup()
         self.e = Env(feature=False, enable_works=False)
-        code, out, _ = self.e.run("apply", "--only", "verify-gate", "--agent", "codex")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "blocked")
+        code, out, _ = self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "blocked")
         self.assertEqual(code, 1)
 
     def test_trust_key_present_is_ok(self):
-        self.e.run("apply", "--only", "shell-guard,verify-gate", "--agent", "codex")
+        self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
         with open(os.path.join(self.e.codex, "config.toml"), "w") as f:
             f.write('model = "x"\n\n[hooks.state]\n\n'
-                    '[hooks.state."%s:pre_tool_use:0:0"]\ntrusted_hash = "sha256:aa"\n\n'
-                    '[hooks.state."%s:stop:0:0"]\ntrusted_hash = "sha256:bb"\n' % (self.e.hooks_json, self.e.hooks_json))
-        code, out, p = self.e.run("check", "--only", "shell-guard,verify-gate", "--agent", "codex")
+                    '[hooks.state."%s:pre_tool_use:0:0"]\ntrusted_hash = "sha256:aa"\n' % self.e.hooks_json)
+        code, out, p = self.e.run("check", "--only", "shell-guard", "--agent", "codex")
         self.assertEqual(self.e.status(out, "shell-guard", "codex"), "ok")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "ok")
         self.assertEqual(code, 0, p.stdout)
 
     def test_codex_absent_is_na(self):
         self.e.cleanup()
         self.e = Env(codex_dir=False, codex_cmd=False)
-        code, out, p = self.e.run("apply", "--only", "verify-gate")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "n/a")
-        self.assertEqual(self.e.status(out, "verify-gate", "claude"), "ok")
+        code, out, p = self.e.run("apply", "--only", "shell-guard")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "n/a")
+        self.assertEqual(self.e.status(out, "shell-guard", "claude"), "ok")
         self.assertEqual(code, 0, p.stdout)
         self.assertFalse(os.path.exists(self.e.codex))
 
@@ -519,58 +531,57 @@ class Handlers(unittest.TestCase):
                         "--agent", "claude"], env=env, capture_output=True)
         command = cmds(self.e.load(self.e.settings), "PreToolUse")[0][3]
         words = shlex.split(command)
-        self.assertEqual(words, ["python3", os.path.join(spaced, "scripts", "guard-commands.py")])
+        self.assertEqual(words, ["python3", os.path.join(os.path.realpath(spaced), "scripts", "guard-commands.py")])
 
     def test_remove_handler_only_ours(self):
         self.e.write_json(self.e.settings, wsl_settings(self.e.home))
         self.e.run("apply", "--only", HANDLERS)
-        code, out, _ = self.e.run("remove", "--only", "verify-gate")
+        code, out, _ = self.e.run("remove", "--only", "shell-guard")
         self.assertEqual(code, 0)
         s = self.e.load(self.e.settings)
-        self.assertEqual([c[3] for c in cmds(s, "Stop")], ["bash %s/stop-session-log.sh" % S])
+        self.assertEqual(cmds(s, "PreToolUse"), [(0, 0, "Artifact", "python3 %s/guard-artifact.py" % S)])
         self.assertEqual(len(cmds(s, "SessionStart")), 1)
-        self.assertEqual(cmds(self.e.load(self.e.hooks_json), "Stop"), [])
-
+        self.assertEqual(cmds(self.e.load(self.e.hooks_json), "PreToolUse"), [])
 
     def test_stale_trust_hash_stays_needs_review(self):
-        self.e.write_json(self.e.hooks_json, {"hooks": {"Stop": [{"hooks": [
-            {"type": "command", "command": "bash /old/verify-gate/scripts/stop-verify-gate.sh codex", "timeout": 5}]}]}})
+        self.e.write_json(self.e.hooks_json, {"hooks": {"PreToolUse": [{"matcher": "Bash|exec", "hooks": [
+            {"type": "command", "command": "python3 /old/setup-hooks/scripts/guard-commands-codex.py", "timeoutSec": 5}]}]}})
         toml = os.path.join(self.e.codex, "config.toml")
-        trust = '[hooks.state."%s:stop:0:0"]\ntrusted_hash = "sha256:%s"\n'
+        trust = '[hooks.state."%s:pre_tool_use:0:0"]\ntrusted_hash = "sha256:%s"\n'
         with open(toml, "w") as f:
             f.write(trust % (self.e.hooks_json, "old"))
-        code, out, _ = self.e.run("apply", "--only", "verify-gate", "--agent", "codex")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "needs-review")
-        code, out, _ = self.e.run("check", "--only", "verify-gate", "--agent", "codex")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "needs-review")
+        code, out, _ = self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "needs-review")
+        code, out, _ = self.e.run("check", "--only", "shell-guard", "--agent", "codex")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "needs-review")
         self.assertEqual(code, 1)
         with open(toml, "w") as f:
             f.write(trust % (self.e.hooks_json, "new"))
-        code, out, _ = self.e.run("check", "--only", "verify-gate", "--agent", "codex")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "ok")
+        code, out, _ = self.e.run("check", "--only", "shell-guard", "--agent", "codex")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "ok")
 
     def test_trust_key_missing_is_needs_review(self):
-        self.e.run("apply", "--only", "verify-gate", "--agent", "codex")
-        code, out, _ = self.e.run("check", "--only", "verify-gate", "--agent", "codex")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "needs-review")
+        self.e.run("apply", "--only", "shell-guard", "--agent", "codex")
+        code, out, _ = self.e.run("check", "--only", "shell-guard", "--agent", "codex")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "needs-review")
 
     def test_blocked_component_reports_old_registration(self):
         self.e.cleanup()
         self.e = Env(jq=False)
         self.e.write_json(self.e.settings, wsl_settings(self.e.home))
-        code, out, _ = self.e.run("apply", "--only", "verify-gate", "--agent", "claude")
-        row = [r for r in out["results"] if r["component"] == "verify-gate"][0]
+        code, out, _ = self.e.run("apply", "--only", "session-log", "--agent", "claude")
+        row = [r for r in out["results"] if r["component"] == "session-log"][0]
         self.assertEqual(row["status"], "blocked")
         self.assertIn("옛 경로 등록", row["detail"])
 
     def test_remove_one_agent_keeps_other(self):
-        self.e.run("apply", "--only", "verify-gate")
-        self.e.run("remove", "--only", "verify-gate", "--agent", "codex")
-        code, out, _ = self.e.run("check", "--only", "verify-gate")
-        self.assertEqual(self.e.status(out, "verify-gate", "claude"), "ok")
-        self.assertEqual(self.e.status(out, "verify-gate", "codex"), "disabled")
-        self.assertEqual([c[3] for c in cmds(self.e.load(self.e.settings), "Stop")],
-                         ["bash %s/stop-verify-gate.sh claude" % S])
+        self.e.run("apply", "--only", "shell-guard")
+        self.e.run("remove", "--only", "shell-guard", "--agent", "codex")
+        code, out, _ = self.e.run("check", "--only", "shell-guard")
+        self.assertEqual(self.e.status(out, "shell-guard", "claude"), "ok")
+        self.assertEqual(self.e.status(out, "shell-guard", "codex"), "disabled")
+        self.assertEqual([c[3] for c in cmds(self.e.load(self.e.settings), "PreToolUse")],
+                         ["python3 %s/guard-commands.py" % S, "python3 %s/rg-replace-flag-fix.py" % S])
 
 
 if __name__ == "__main__":

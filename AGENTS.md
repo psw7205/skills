@@ -14,7 +14,7 @@ custom-skills 레포 작업 시 레포 파일만 수정한다. 로컬 설치 경
 - `docs/`: 스킬 빌딩 참고 자료 및 플랜 아카이브.
 - `.claude/settings.local.json`: 로컬 에이전트/에디터 설정. 공유 동작에 의존하지 말 것.
 
-등록된 스킬 목록은 `.claude-plugin/marketplace.json`의 `plugins[].skills[]` 배열을 참조한다. `setup-machine` 스킬은 머신 설정의 진입점이다. 셸·패키지는 `setup-dotfiles`, herdr는 `setup-herdr`에 위임하고, Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline, 셸 가드, Artifact 가드, verify-gate, 세션 로그)은 `skills/setup-machine/scripts/sync.py`가 `check`/`apply`/`remove`로 수렴시킨다. 설정 JSON을 문장 지시로 편집하게 하지 않는다. 새 에이전트 설정 항목은 `sync.py`의 컴포넌트 레지스트리와 `test-sync.py`에 추가한다. 훅의 판정 계약은 `skills/setup-machine/references/guard.md`·`verify-gate.md`·`session-log.md`에 있고, 훅이나 엔진을 고치면 `bash skills/setup-machine/scripts/run-tests.sh`를 돌린다. 참고 파일이나 스크립트가 필요한 경우가 아니면 얕은 구조를 유지.
+등록된 스킬 목록은 `.claude-plugin/marketplace.json`의 `plugins[].skills[]` 배열을 참조한다. `setup-machine` 스킬은 머신 설정의 진입점이다. 셸·패키지는 `setup-dotfiles`, herdr는 `setup-herdr`에 위임하고, Claude Code·Codex·Antigravity 계층(글로벌 지침, output style, statusline, 셸 가드, Artifact 가드, 세션 로그)은 `skills/setup-machine/scripts/sync.py`가 `check`/`apply`/`remove`로 수렴시킨다. 설정 JSON을 문장 지시로 편집하게 하지 않는다. 새 에이전트 설정 항목은 `sync.py`의 컴포넌트 레지스트리와 `test-sync.py`에 추가한다. 훅의 판정 계약은 `skills/setup-machine/references/guard.md`·`session-log.md`에 있고, 훅이나 엔진을 고치면 `bash skills/setup-machine/scripts/run-tests.sh`를 돌린다. 참고 파일이나 스크립트가 필요한 경우가 아니면 얕은 구조를 유지.
 
 스킬은 특정 프로젝트의 성공 사례, 로컬 경로, framework 관례를 그대로 고정하지 않는다. 도메인별 판단이 필요한 스킬은 작업 시점에 대상 repo의 실제 파일, 설정, schema, API 관례, runtime evidence를 확인하도록 작성한다. 새 스킬이나 스킬 동작 변경 시 `README.md`와 `.claude-plugin/marketplace.json`을 함께 갱신한다.
 

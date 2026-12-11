@@ -76,8 +76,12 @@ class Handler(object):
         return any(re.search(r"(^|[/\s'\"])%s($|[\s'\"])" % re.escape(n), command or "") for n in self.names)
 
 
-VERIFY_FIELDS = {"timeout": 5, "statusMessage": "Checking for unverified claims..."}
 GUARD_MESSAGE = "Guarding risky shell commands..."
+
+RETIRED_HANDLERS = {
+    "claude": [Handler("Stop", None, "bash", "stop-verify-gate.sh")],
+    "codex": [Handler("Stop", None, "bash", "stop-verify-gate.sh")],
+}
 
 
 def render_global_config():
@@ -147,12 +151,6 @@ def component_specs():
                 Handler("PreToolUse", "Artifact", "python3", "guard-artifact.py",
                         fields={"timeout": 10, "onFailure": "block"}),
             ]},
-        },
-        {
-            "id": "verify-gate",
-            "requires": ["jq"],
-            "claude": {"handlers": [Handler("Stop", None, "bash", "stop-verify-gate.sh", "claude", VERIFY_FIELDS)]},
-            "codex": {"handlers": [Handler("Stop", None, "bash", "stop-verify-gate.sh", "codex", VERIFY_FIELDS)]},
         },
         {
             "id": "session-log",
@@ -512,6 +510,25 @@ def run(argv):
             note = spec.get("note")
             if note and args.mode != "remove":
                 row["detail"] = ("%s (%s)" % (row["detail"], note)) if row["detail"] else note
+
+    if only is None and args.mode in ("check", "apply"):
+        for agent in agents:
+            if agent not in cfg_for or not agent_present(agent):
+                continue
+            retired = [h for h in RETIRED_HANDLERS.get(agent, ()) if occurrences(cfg_for[agent], h)]
+            if not retired:
+                continue
+            row = {"component": "retired-hooks", "agent": agent, "status": "stale", "detail": "removed component", "changes": []}
+            if args.mode == "apply":
+                for h in retired:
+                    _, changes = handler_item("remove", cfg_for[agent], h)
+                    row["changes"] += changes
+                row["status"] = "ok"
+                row["detail"] = "cleaned up"
+            results.append(row)
+        if args.mode == "apply":
+            valid_ids = set(ids)
+            profile["disabled"] = [d for d in profile["disabled"] if d.split(":", 1)[0] in valid_ids]
 
     for agent in agents:
         if agent not in cfg_for:

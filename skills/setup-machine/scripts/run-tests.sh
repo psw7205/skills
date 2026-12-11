@@ -10,7 +10,5 @@ run python3 test-guard-rules.py
 run bash test-auto-backup.sh
 run python3 test-rg-replace-flag-fix.py
 run python3 test-guard-artifact.py
-run bash test-stop-verify-gate.sh claude
-run bash test-stop-verify-gate.sh codex
 run bash test-statusline.sh
 exit "$failed"
